@@ -52,6 +52,7 @@ const mockImportServiceRecipe = vi.fn();
 const mockSyncReverseProxyLinks = vi.fn();
 const mockSyncReverseProxyConfig = vi.fn();
 const mockGetInheritingServiceIds = vi.fn();
+const mockGetSharedVariables = vi.fn();
 
 vi.mock("~/database", () => ({
   default: {},
@@ -71,6 +72,10 @@ vi.mock("~/operations/getServiceLinks", () => ({
 
 vi.mock("~/operations/getDeployableService", () => ({
   default: (...args: unknown[]) => mockGetDeployableService(...args),
+}));
+
+vi.mock("~/operations/getSharedVariables", () => ({
+  default: (...args: unknown[]) => mockGetSharedVariables(...args),
 }));
 
 vi.mock("~/operations/createService", () => ({
@@ -343,6 +348,7 @@ describe("service lifecycle server actions", () => {
         environmentVariables,
         volumes: [{ name: "app-data", containerPath: "/data" }],
         sharedVariables: [{ key: "API_URL", template: "http://{host}:3000" }],
+        links: [],
       });
       expect(mockStartBuilding).toHaveBeenCalledWith({
         id: "srv-new",
@@ -372,6 +378,87 @@ describe("service lifecycle server actions", () => {
       expect(mockCreateService).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
         environmentVariables: [{ key: "PASSWORD", value: "p", scope: "runtime", isSecret: true }],
       }));
+    });
+
+    describe("with links", () => {
+      const createLinksFormData = (links: unknown[]) => {
+        const formData = new FormData();
+        formData.set("name", "API");
+        formData.set("type", "github");
+        formData.set("repository", "org/api");
+        formData.set("branch", "main");
+        formData.set("internetAccess", "no");
+        formData.set("links", JSON.stringify(links));
+        return formData;
+      };
+
+      beforeEach(() => {
+        mockGetService.mockImplementation((_db: unknown, id: string) => {
+          return Promise.resolve({ id, type: id === "srv-proxy" ? "system" : "dockerhub" });
+        });
+        mockGetSharedVariables.mockImplementation((_db: unknown, id: string) => {
+          return Promise.resolve([{ id: `${id}-host`, key: "DB_HOST" }]);
+        });
+      });
+
+      it("creates the links with the service, before it's built", async () => {
+        mockCreateService.mockReturnValue({ id: "srv-new", type: "github" });
+        const links = [{ serviceId: "srv-db", inherits: true, names: [{ sharedVariableId: "srv-db-host", name: "PGHOST" }] }];
+
+        await createServiceAction("en", {}, createLinksFormData(links));
+
+        expect(mockCreateService).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ links }));
+        expect(mockCreateService).toHaveBeenCalledBefore(mockStartBuilding);
+        expect(mockUpdateTag).toHaveBeenCalledWith("getLinksOfService(srv-db)");
+      });
+
+      it("rejects a link to a system service", async () => {
+        const res = await createServiceAction("en", {}, createLinksFormData([
+          { serviceId: "srv-proxy", inherits: false, names: [] },
+        ]));
+
+        expect(res).toEqual({ "[error]": "link_failed" });
+        expect(mockCreateService).not.toHaveBeenCalled();
+      });
+
+      it("rejects renaming a variable that the linked service doesn't share", async () => {
+        const res = await createServiceAction("en", {}, createLinksFormData([
+          { serviceId: "srv-db", inherits: true, names: [{ sharedVariableId: "srv-other-host", name: "PGHOST" }] },
+        ]));
+
+        expect(res).toEqual({ "[error]": "link_failed" });
+        expect(mockCreateService).not.toHaveBeenCalled();
+      });
+
+      it("rejects inheriting the same name twice", async () => {
+        const res = await createServiceAction("en", {}, createLinksFormData([
+          { serviceId: "srv-db", inherits: true, names: [] },
+          { serviceId: "srv-cache", inherits: true, names: [] },
+        ]));
+
+        expect(res).toEqual({ "[error]": "duplicate_inherited_names" });
+        expect(mockCreateService).not.toHaveBeenCalled();
+      });
+
+      it("allows the same name when only one of them is inherited", async () => {
+        mockCreateService.mockReturnValue({ id: "srv-new", type: "github" });
+        await createServiceAction("en", {}, createLinksFormData([
+          { serviceId: "srv-db", inherits: true, names: [] },
+          { serviceId: "srv-cache", inherits: false, names: [] },
+        ]));
+
+        expect(mockCreateService).toHaveBeenCalled();
+      });
+
+      it("rejects linking a service twice", async () => {
+        const errors = await createServiceAction("en", {}, createLinksFormData([
+          { serviceId: "srv-db", inherits: true, names: [] },
+          { serviceId: "srv-db", inherits: false, names: [] },
+        ]));
+
+        expect(errors).toMatchObject({ links: "DUPLICATE_LINKS" });
+        expect(mockCreateService).not.toHaveBeenCalled();
+      });
     });
 
     it("rejects shared variables with the same key", async () => {

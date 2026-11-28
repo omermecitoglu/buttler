@@ -34,12 +34,13 @@ import db from "~/database";
 import { redirect } from "~/i18n/navigation";
 import type { AppLocale } from "~/i18n/routing";
 import { variableNamePattern } from "~/models/shared-variable";
-import createService from "~/operations/createService";
+import createService, { type NewServiceLink } from "~/operations/createService";
 import deleteService from "~/operations/deleteService";
 import getDeployableService from "~/operations/getDeployableService";
 import getInheritedVariables from "~/operations/getInheritedVariables";
 import getService from "~/operations/getService";
 import { getInheritingServiceIds } from "~/operations/getServiceLinks";
+import getSharedVariables from "~/operations/getSharedVariables";
 import getSharedVolumes from "~/operations/getSharedVolumes";
 import importServiceRecipe, { type ServiceRecipeConflict } from "~/operations/importServiceRecipe";
 import updateService, { MissingSecretValueError } from "~/operations/updateService";
@@ -83,6 +84,32 @@ const volumesField = jsonField("invalid_volumes", z.array(z.object({
     "invalid_volume_name",
   );
 
+/**
+ * The linked services must exist and not be system services, which are linked by Buttler.
+ * The renamed variables must be shared by them, and nothing may be inherited twice.
+ */
+async function getNewLinksError(links: NewServiceLink[]) {
+  const names: string[] = [];
+  for (const link of links) {
+    const [
+      service,
+      variables,
+    ] = await Promise.all([
+      getService(db, link.serviceId),
+      getSharedVariables(db, link.serviceId),
+    ]);
+    if (!service || service.type === "system") return "link_failed";
+    if (link.names.some(({ sharedVariableId }) => !variables.some(({ id }) => id === sharedVariableId))) {
+      return "link_failed";
+    }
+    if (!link.inherits) continue;
+    names.push(...variables.map(variable => {
+      return link.names.find(({ sharedVariableId }) => sharedVariableId === variable.id)?.name ?? variable.key;
+    }));
+  }
+  return new Set(names).size === names.length ? null : "duplicate_inherited_names";
+}
+
 export const createServiceAction = defineFormAction({
   middlewares: [userMiddleware],
   schema: z.object({
@@ -101,8 +128,22 @@ export const createServiceAction = defineFormAction({
       .optional()
       .default([]),
     internetAccess: internetAccessField,
+    links: jsonField("invalid_links", z.array(z.object({
+      serviceId: z.string().min(1),
+      inherits: z.boolean(),
+      // Only the renamed variables, the others keep their key
+      names: z.array(z.object({
+        sharedVariableId: z.string().min(1),
+        name: z.string().trim().regex(variableNamePattern),
+      })),
+    })))
+      .refine(links => new Set(links.map(({ serviceId }) => serviceId)).size === links.length, "duplicate_links")
+      .optional()
+      .default([]),
   }),
   action: input => async (locale: AppLocale) => {
+    const linksError = await getNewLinksError(input.links);
+    if (linksError) return displayMessage("error", linksError);
     // Only the services with a build step can use the other scopes
     const environmentVariables = input.type === "github"
       ? input.environmentVariables
@@ -118,6 +159,7 @@ export const createServiceAction = defineFormAction({
         environmentVariables,
         volumes: input.volumes,
         sharedVariables: input.sharedVariables,
+        links: input.links,
       }));
       const deployable = {
         ...service,
@@ -132,6 +174,10 @@ export const createServiceAction = defineFormAction({
       }
       updateTag("getAllServices()");
       updateTag("getServiceGraph()");
+      // The linked services show the new one
+      for (const { serviceId } of input.links) {
+        updateTag(`getLinksOfService(${serviceId})`);
+      }
     } catch {
       displayMessage("error", "create_failed");
     }
