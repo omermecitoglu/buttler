@@ -151,6 +151,11 @@ export async function getExposedPortsOfService(service: Pick<ServiceDetails, "id
   return [];
 }
 
+/** A GitHub service can only be started from a build. Docker is the source of truth, so nothing is cached */
+export async function hasBuiltImage(serviceId: ServiceDTO["id"]) {
+  return !!await findLatestImage(serviceId).catch(() => null);
+}
+
 /** Returns null if the builds are not available */
 export async function getBuildsOfService(serviceId: ServiceDTO["id"]) {
   try {

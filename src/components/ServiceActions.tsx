@@ -32,6 +32,8 @@ export type ServiceActionsProps = {
   status: ContainerRuntimeStatus,
   /** Stopping or restarting the service would cut the connection of this page */
   carriesThisPage?: boolean,
+  /** A GitHub service can't be started before it has a build */
+  isBuilt?: boolean,
 };
 
 const ServiceActions = ({
@@ -39,6 +41,7 @@ const ServiceActions = ({
   type,
   status,
   carriesThisPage = false,
+  isBuilt = true,
 }: ServiceActionsProps) => {
   const t = useTranslations("DashboardPage.service.actions");
   const router = useRouter();
@@ -120,19 +123,21 @@ const ServiceActions = ({
           </DisabledReason>
         </>
       ) : (
-        <Button
-          size="xs"
-          variant="secondary"
-          disabled={isDisabled}
-          onClick={() => run("start")}
-          className="gap-1.5"
-        >
-          <FontAwesomeIcon
-            icon={isStartBusy ? faSpinner : faPlay}
-            className={isStartBusy ? `size-3 animate-spin ${startIconColor}` : "size-3 text-emerald-400"}
-          />
-          <span>{startButtonLabel}</span>
-        </Button>
+        <DisabledReason reason={isBuilt || isStartBusy ? null : t("buildFirst")}>
+          <Button
+            size="xs"
+            variant="secondary"
+            disabled={isDisabled || !isBuilt}
+            onClick={() => run("start")}
+            className="gap-1.5"
+          >
+            <FontAwesomeIcon
+              icon={isStartBusy ? faSpinner : faPlay}
+              className={isStartBusy ? `size-3 animate-spin ${startIconColor}` : "size-3 text-emerald-400"}
+            />
+            <span>{startButtonLabel}</span>
+          </Button>
+        </DisabledReason>
       )}
       {type !== "system" && (
         <Button
