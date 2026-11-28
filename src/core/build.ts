@@ -186,9 +186,16 @@ export function startBuilding(service: ServiceRef) {
   });
 }
 
+export class ServiceNotBuiltError extends Error {
+  constructor(serviceId: string) {
+    super(`Service ${serviceId} has no built image`);
+    this.name = "ServiceNotBuiltError";
+  }
+}
+
 /**
  * Starts a service from the build that it's on, so a restart keeps a rollback, otherwise from its latest image.
- * It's built only if there is no image.
+ * Building is a separate action, so a service without an image isn't started.
  */
 export async function startGitHubService(service: ServiceRef): Promise<void> {
   assertServiceNotDeleting(service.id);
@@ -196,11 +203,8 @@ export async function startGitHubService(service: ServiceRef): Promise<void> {
   if (running) return running;
 
   const image = await findDeployedImage(service.id) ?? await findLatestImage(service.id);
-  if (image) {
-    await deployServiceContainer(service, image);
-  } else {
-    await buildAndDeploy(service);
-  }
+  if (!image) throw new ServiceNotBuiltError(service.id);
+  await deployServiceContainer(service, image);
 }
 
 /** Deploys an earlier build of a service without building it again */

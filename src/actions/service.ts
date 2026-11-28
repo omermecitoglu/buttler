@@ -4,7 +4,7 @@ import { refresh, updateTag } from "next/cache";
 import { after } from "next/server";
 import z from "zod";
 import { requireAdmin, requireUser } from "~/core/auth";
-import { deleteBuildLog, deployBuild, findLatestImage, startBuilding } from "~/core/build";
+import { deleteBuildLog, deployBuild, startBuilding } from "~/core/build";
 import { syncDomains } from "~/core/cloudflare/domains";
 import { DEVICE_KINDS } from "~/core/devices";
 import { removeServiceNetworks } from "~/core/docker/internet";
@@ -459,11 +459,7 @@ export async function startService(serviceId: string): Promise<ServiceActionResu
       return { outcome: "pulling" };
     }
   }
-  if (service.type === "github" && !await findLatestImage(service.id)) {
-    startBuilding(service);
-    refresh();
-    return { outcome: "building" };
-  }
+  // A GitHub service without a build is refused, building it is a separate action
   await startServiceContainer(service);
   refresh();
   return { outcome: "started" };

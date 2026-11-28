@@ -30,7 +30,6 @@ const mockMarkServiceDeleting = vi.fn();
 const mockAssertServiceNotDeleting = vi.fn();
 const mockPullAndDeployService = vi.fn();
 const mockAfter = vi.fn();
-const mockFindLatestImage = vi.fn();
 const mockStartBuilding = vi.fn();
 const mockUpdateService = vi.fn();
 const mockDeleteService = vi.fn();
@@ -129,7 +128,6 @@ vi.mock("~/core/docker/removal", () => ({
 
 vi.mock("~/core/build", () => ({
   deleteBuildLog: (...args: unknown[]) => mockDeleteBuildLog(...args),
-  findLatestImage: (...args: unknown[]) => mockFindLatestImage(...args),
   startBuilding: (...args: unknown[]) => mockStartBuilding(...args),
 }));
 
@@ -202,20 +200,10 @@ describe("service lifecycle server actions", () => {
       expect(res).toEqual({ outcome: "pulling" });
     });
 
-    it("builds a github service in the background if it has no image", async () => {
-      const service = { ...sampleService, type: "github", repository: "acme/app", branch: "dev" };
-      mockGetDeployableService.mockResolvedValue(service);
-      mockFindLatestImage.mockResolvedValue(null);
-      expect(await startService("srv-test")).toEqual({ outcome: "building" });
-      expect(mockStartBuilding).toHaveBeenCalledWith(service);
-      expect(mockStartServiceContainer).not.toHaveBeenCalled();
-    });
-
-    it("starts a github service from its existing image", async () => {
+    it("never builds a github service to start it", async () => {
       mockGetDeployableService.mockResolvedValue({ ...sampleService, type: "github" });
-      mockFindLatestImage.mockResolvedValue("sha256:abc");
-      await startService("srv-test");
-      expect(mockStartServiceContainer).toHaveBeenCalled();
+      mockStartServiceContainer.mockRejectedValueOnce(new Error("Service srv-test has no built image"));
+      await expect(startService("srv-test")).rejects.toThrow("no built image");
       expect(mockStartBuilding).not.toHaveBeenCalled();
     });
 

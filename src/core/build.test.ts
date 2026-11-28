@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  ServiceNotBuiltError,
   buildAndDeploy,
   deleteBuildLog,
   deployBuild,
@@ -245,9 +246,10 @@ describe("build pipeline", () => {
     expect(deploy).toBeLessThan(mocks.removeImage.mock.invocationCallOrder[0]);
   });
 
-  it("should build when there is no image to start from", async () => {
-    await startGitHubService(service);
-    expect(mocks.buildImage).toHaveBeenCalledTimes(1);
+  it("should not start or build when there is no image to start from", async () => {
+    await expect(startGitHubService(service)).rejects.toThrow(ServiceNotBuiltError);
+    expect(mocks.buildImage).not.toHaveBeenCalled();
+    expect(mocks.createContainer).not.toHaveBeenCalled();
   });
 
   describe("while the service is being deleted", () => {
