@@ -14,6 +14,7 @@ import EnvironmentVariablesRepeater, {
 } from "~/components/services/EnvironmentVariablesRepeater";
 import GitHubSourcePicker from "~/components/services/GitHubSourcePicker";
 import InternetAccessChoice from "~/components/services/InternetAccessChoice";
+import NewServiceLinks, { type NewServiceLinkItem } from "~/components/services/NewServiceLinks";
 import PortMappingsRepeater, {
   type PortMappingItem,
 } from "~/components/services/PortMappingsRepeater";
@@ -31,12 +32,13 @@ import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
 import { generatePassword, getImagePreset } from "~/core/image-presets";
 import type { SharedVariableSource } from "~/core/shared-variables";
-import type { VolumeOptions } from "~/data/services";
+import type { LinkOption, VolumeOptions } from "~/data/services";
 import { Link } from "~/i18n/navigation";
 
 export type NewServiceFormProps = {
   action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
   volumeOptions: VolumeOptions,
+  linkOptions: LinkOption[],
 };
 
 type ServiceSourceType = "github" | "dockerhub";
@@ -54,7 +56,7 @@ function getFreeName(name: string, taken: string[]) {
 /** The container name has the ID of the service, which isn't known yet */
 const previewHost = "buttler-service-…";
 
-const NewServiceForm = ({ action, volumeOptions }: NewServiceFormProps) => {
+const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormProps) => {
   const t = useTranslations("NewServicePage");
   const labels = useServiceFormLabels();
 
@@ -65,6 +67,7 @@ const NewServiceForm = ({ action, volumeOptions }: NewServiceFormProps) => {
   const [envVars, setEnvVars] = useState<PresetItem<EnvironmentVariableItem>[]>([]);
   const [sharedVars, setSharedVars] = useState<PresetItem<SharedVariableItem>[]>([]);
   const [volumes, setVolumes] = useState<PresetItem<VolumeMountItem>[]>([]);
+  const [links, setLinks] = useState<NewServiceLinkItem[]>([]);
   // There is no default, the user must choose
   const [internetAccess, setInternetAccess] = useState<boolean | null>(null);
 
@@ -163,6 +166,18 @@ const NewServiceForm = ({ action, volumeOptions }: NewServiceFormProps) => {
       containerPath: v.containerPath.trim(),
     }));
 
+  const cleanLinks = links.map(({ serviceId, inherits, names }) => ({
+    serviceId,
+    inherits,
+    // Only the renamed variables, the others keep their key
+    names: inherits ? Object.entries(names).flatMap(([sharedVariableId, name]) => {
+      const variable = linkOptions.find(({ id }) => id === serviceId)?.sharedVariables
+        .find(({ id }) => id === sharedVariableId);
+      const trimmed = name?.trim();
+      return variable && trimmed && trimmed !== variable.key ? [{ sharedVariableId, name: trimmed }] : [];
+    }) : [],
+  }));
+
   // Validation errors are in upper case
   const messages = {
     create_failed: t("messages.create_failed"),
@@ -177,6 +192,10 @@ const NewServiceForm = ({ action, volumeOptions }: NewServiceFormProps) => {
     INTERNET_ACCESS_REQUIRED: t("messages.internet_access_required"),
     INVALID_SHARED_VARIABLES: t("messages.invalid_shared_variables"),
     DUPLICATE_SHARED_VARIABLES: t("messages.duplicate_shared_variables"),
+    INVALID_LINKS: t("messages.invalid_links"),
+    DUPLICATE_LINKS: t("messages.duplicate_links"),
+    link_failed: t("messages.link_failed"),
+    duplicate_inherited_names: t("messages.duplicate_inherited_names"),
   };
 
   return (
@@ -192,6 +211,7 @@ const NewServiceForm = ({ action, volumeOptions }: NewServiceFormProps) => {
       <input type="hidden" name="environmentVariables" value={JSON.stringify(cleanEnvVars)} />
       <input type="hidden" name="volumes" value={JSON.stringify(cleanVolumes)} />
       <input type="hidden" name="sharedVariables" value={JSON.stringify(cleanSharedVars)} />
+      <input type="hidden" name="links" value={JSON.stringify(cleanLinks)} />
       {/* Source Selection Card */}
       <Card className="flex flex-col gap-6 p-6">
         <div>
@@ -305,6 +325,8 @@ const NewServiceForm = ({ action, volumeOptions }: NewServiceFormProps) => {
         </div>
         <SharedVariablesRepeater items={sharedVars} onChange={setSharedVars} source={sharedSource} />
       </Card>
+      {/* Links Section */}
+      <NewServiceLinks items={links} onChange={setLinks} options={linkOptions} />
       {/* Volume Mounts Section */}
       <VolumeMountsRepeater
         items={volumes}

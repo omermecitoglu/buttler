@@ -5,14 +5,26 @@ import { createServiceAction } from "~/actions/service";
 import Authorized from "~/components/auth/Authorized";
 import NewServiceForm from "~/components/services/NewServiceForm";
 import ServicePanelSkeleton from "~/components/services/ServicePanelSkeleton";
-import { getVolumeOptions } from "~/data/services";
+import { getLinkOptions, getVolumeOptions } from "~/data/services";
 import type { AppLocale } from "~/i18n/routing";
 
 /** The volumes are read from Docker, only for the users with access */
 async function NewServiceFormWithVolumes({ locale }: { locale: AppLocale }) {
   await connection();
-  const volumeOptions = await getVolumeOptions();
-  return <NewServiceForm action={createServiceAction.bind(null, locale)} volumeOptions={volumeOptions} />;
+  const [
+    volumeOptions,
+    linkOptions,
+  ] = await Promise.all([
+    getVolumeOptions(),
+    getLinkOptions(),
+  ]);
+  return (
+    <NewServiceForm
+      action={createServiceAction.bind(null, locale)}
+      volumeOptions={volumeOptions}
+      linkOptions={linkOptions}
+    />
+  );
 }
 
 export default async function(_page: PageProps<"/[locale]/services/new">) {
