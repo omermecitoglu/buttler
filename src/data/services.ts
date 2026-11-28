@@ -156,6 +156,22 @@ export async function hasBuiltImage(serviceId: ServiceDTO["id"]) {
   return !!await findLatestImage(serviceId).catch(() => null);
 }
 
+export type LinkOption = {
+  id: ServiceDTO["id"],
+  name: string,
+  sharedVariables: { id: string, key: string }[],
+};
+
+/** The services that a new service can be linked to, with what they share. System services are linked by Buttler. */
+export async function getLinkOptions(): Promise<LinkOption[]> {
+  const services = (await getAllServices()).filter(({ type }) => type !== "system");
+  return await Promise.all(services.map(async ({ id, name }) => ({
+    id,
+    name,
+    sharedVariables: (await getSharedVariablesOfService(id)).map(({ id: variableId, key }) => ({ id: variableId, key })),
+  })));
+}
+
 /** Returns null if the builds are not available */
 export async function getBuildsOfService(serviceId: ServiceDTO["id"]) {
   try {
