@@ -8,7 +8,7 @@ import StatusBadge from "~/components/StatusBadge";
 import EditServiceModal from "~/components/services/EditServiceModal";
 import PullProgressBars from "~/components/services/PullProgressBars";
 import { isThroughTunnel } from "~/data/cloudflare";
-import { getServiceWithLiveStatus } from "~/data/services";
+import { getServiceWithLiveStatus, hasBuiltImage } from "~/data/services";
 import { notFound } from "~/i18n/navigation";
 import { REVERSE_PROXY_SERVICE_NAME } from "~/operations/ensureReverseProxyService";
 import { TUNNEL_SERVICE_NAME } from "~/operations/getTunnelService";
@@ -33,6 +33,7 @@ const ServiceHeader = async ({ params }: ServiceHeaderProps) => {
   // Cloudflared and Nginx are the way of the page, through the tunnel
   const carriesThisPage = await isThroughTunnel() && service.type === "system" &&
     (service.name === TUNNEL_SERVICE_NAME || service.name === REVERSE_PROXY_SERVICE_NAME);
+  const isBuilt = service.type !== "github" || await hasBuiltImage(service.id);
   const isBusy = status === "pulling" || status === "building" || status === "restarting";
 
   return (
@@ -66,6 +67,7 @@ const ServiceHeader = async ({ params }: ServiceHeaderProps) => {
         type={service.type}
         status={status}
         carriesThisPage={carriesThisPage}
+        isBuilt={isBuilt}
       />
     </div>
   );

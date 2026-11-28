@@ -306,6 +306,7 @@
         "building": "Building...",
         "stopping": "Stopping...",
         "restarting": "Restarting...",
+        "buildFirst": "Build the service first, it has no image to start from.",
         "carriesThisPage": "This service carries this page. Open Buttler at localhost, or at the IP and port of the host, to do this.",
         "toasts": {
           "pending": {
