@@ -516,18 +516,12 @@ async function replaceServiceContainer(service: ServiceRef, image: string) {
   }
 }
 
-/** Stops the container of a service and keeps it, so its logs stay readable */
+/** Stops the container of a service and removes it, its next start creates a new one */
 export async function stopServiceContainer(service: ServiceIdentity): Promise<void> {
   const container = await findServiceContainer(service) ?? docker.getContainer(getServiceContainerName(service.id));
-  try {
-    await container.stop({ t: 10 });
-  } catch (err: unknown) {
-    const error = err as { statusCode?: number };
-    // 304: it's already stopped, 404: there is no container
-    if (error.statusCode !== 304 && error.statusCode !== 404) {
-      throw err;
-    }
-  }
+  // It's stopped first, so it has time to shut down
+  await ignoreStatus(container.stop({ t: 10 }), NOT_MODIFIED, NOT_FOUND);
+  await ignoreStatus(container.remove({ force: true }), NOT_FOUND);
 }
 
 export async function restartServiceContainer(service: ServiceRef): Promise<void> {
