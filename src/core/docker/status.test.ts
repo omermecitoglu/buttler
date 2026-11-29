@@ -102,8 +102,9 @@ vi.mock("~/core/nginx", () => ({
 describe("Docker status aggregator", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockEnsureServiceNetwork.mockImplementation((id: string, internetAccess: boolean) => {
-      return Promise.resolve(`buttler-${internetAccess ? "internet" : "isolated"}-${id}`);
+    mockEnsureServiceNetwork.mockImplementation((id: string, internetAccess: boolean, publishesPorts: boolean) => {
+      const kind = internetAccess ? "internet" : publishesPorts ? "published" : "isolated";
+      return Promise.resolve(`buttler-${kind}-${id}`);
     });
     mockHasInternetAccess.mockResolvedValue(true);
     markServiceBuilding("srv-building", false);
@@ -504,7 +505,7 @@ describe("Docker status aggregator", () => {
         HostConfig: expect.objectContaining({ NetworkMode: "buttler-internet-srv-dh" }),
         NetworkingConfig: { EndpointsConfig: { "buttler-internet-srv-dh": {} } },
       }));
-      expect(mockEnsureServiceNetwork).toHaveBeenCalledWith("srv-dh", true);
+      expect(mockEnsureServiceNetwork).toHaveBeenCalledWith("srv-dh", true, false);
     });
 
     it("startServiceContainer mounts the host's /dev and allows only the device nodes of the chosen kinds", async () => {
@@ -540,12 +541,30 @@ describe("Docker status aggregator", () => {
       mockImage.inspect.mockResolvedValue({});
       mockHasInternetAccess.mockResolvedValue(false);
       await startServiceContainer({ id: "srv-dh", type: "dockerhub", repository: "redis", branch: "alpine" });
-      expect(mockEnsureServiceNetwork).toHaveBeenCalledWith("srv-dh", false);
+      expect(mockEnsureServiceNetwork).toHaveBeenCalledWith("srv-dh", false, false);
       expect(mockDocker.createContainer).toHaveBeenCalledWith(expect.objectContaining({
         HostConfig: expect.objectContaining({ NetworkMode: "buttler-isolated-srv-dh" }),
         NetworkingConfig: { EndpointsConfig: { "buttler-isolated-srv-dh": {} } },
       }));
       expect(mockContainer.start).toHaveBeenCalled();
+    });
+
+    it("startServiceContainer puts a container without internet access but with ports on its published network", async () => {
+      mockDocker.listContainers.mockResolvedValue([]);
+      mockImage.inspect.mockResolvedValue({});
+      mockHasInternetAccess.mockResolvedValue(false);
+      await startServiceContainer({
+        id: "srv-dh",
+        type: "dockerhub",
+        repository: "redis",
+        branch: "alpine",
+        ports: [{ internal: 6379, external: 6379 }],
+      });
+      expect(mockEnsureServiceNetwork).toHaveBeenCalledWith("srv-dh", false, true);
+      expect(mockDocker.createContainer).toHaveBeenCalledWith(expect.objectContaining({
+        HostConfig: expect.objectContaining({ NetworkMode: "buttler-published-srv-dh" }),
+      }));
+      expect(mockRemoveServiceNetworks).toHaveBeenCalledWith("srv-dh", { internetAccess: false, publishesPorts: true });
     });
 
     it("startServiceContainer connects the new container to its links before it's started", async () => {
@@ -806,7 +825,7 @@ describe("Docker status aggregator", () => {
     it.each([true, false])("removes the other network after the old container (internet access: %s)", async internetAccess => {
       mockHasInternetAccess.mockResolvedValue(internetAccess);
       await deployServiceContainer(service, "redis:latest");
-      expect(mockRemoveServiceNetworks.mock.calls).toEqual([["srv-x", internetAccess]]);
+      expect(mockRemoveServiceNetworks.mock.calls).toEqual([["srv-x", { internetAccess, publishesPorts: false }]]);
       expect(order(oldContainer.remove)).toBeLessThan(order(mockRemoveServiceNetworks));
     });
   });

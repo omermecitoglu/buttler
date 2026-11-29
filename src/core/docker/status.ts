@@ -397,9 +397,10 @@ async function replaceServiceContainer(service: ServiceRef, image: string) {
   // If the networks can't be created, the old container keeps running
   await connectLinkNetworks(service.id);
   const hasInternet = await hasInternetAccess(db, service.id);
+  const publishesPorts = (service.ports ?? []).length > 0;
   // A network given at creation replaces the default bridge network, where every container could reach the others.
   // It must exist as long as the container does, Docker can't start a container whose NetworkMode is gone.
-  const serviceNetwork = await ensureServiceNetwork(service.id, hasInternet);
+  const serviceNetwork = await ensureServiceNetwork(service.id, hasInternet, publishesPorts);
 
   const ownContainers = (await docker.listContainers({ all: true })).filter(c => isOwnContainer(c, service.id));
   const oldInfo = matchContainerForService(service, ownContainers);
@@ -506,9 +507,9 @@ async function replaceServiceContainer(service: ServiceRef, image: string) {
       console.error(`Failed to rename the new container of service ${service.id}:`, error);
     }
   }
-  // The old container may have been on the other network, if the internet access of the service has changed
+  // The old container may have been on another network, if the internet access or the ports of the service have changed
   try {
-    await removeServiceNetworks(service.id, hasInternet);
+    await removeServiceNetworks(service.id, { internetAccess: hasInternet, publishesPorts });
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error(`Failed to remove the unused network of service ${service.id}:`, error);
