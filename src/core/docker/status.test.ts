@@ -669,13 +669,25 @@ describe("Docker status aggregator", () => {
         .rejects.toThrow("No container found for service srv-none");
     });
 
-    it("stopServiceContainer stops found container and keeps it", async () => {
+    it("stopServiceContainer stops the found container and removes it", async () => {
       mockDocker.listContainers.mockResolvedValue([
         { Id: "c-stop", Names: ["/buttler-service-srv-stop"], Labels: { [BUTTLER_SERVICE_LABEL]: "srv-stop" } },
       ]);
       await stopServiceContainer({ id: "srv-stop" });
       expect(mockContainer.stop).toHaveBeenCalledWith({ t: 10 });
-      expect(mockContainer.remove).not.toHaveBeenCalled();
+      expect(mockContainer.remove).toHaveBeenCalledWith({ force: true });
+      const [stop] = mockContainer.stop.mock.invocationCallOrder;
+      const [remove] = mockContainer.remove.mock.invocationCallOrder;
+      expect(stop).toBeLessThan(remove);
+    });
+
+    it("stopServiceContainer removes a container that is already stopped", async () => {
+      mockDocker.listContainers.mockResolvedValue([
+        { Id: "c-stop", Names: ["/buttler-service-srv-stop"], Labels: { [BUTTLER_SERVICE_LABEL]: "srv-stop" } },
+      ]);
+      mockContainer.stop.mockRejectedValueOnce(Object.assign(new Error("not modified"), { statusCode: 304 }));
+      await stopServiceContainer({ id: "srv-stop" });
+      expect(mockContainer.remove).toHaveBeenCalledWith({ force: true });
     });
 
     it("stopServiceContainer throws if container cannot be stopped", async () => {
