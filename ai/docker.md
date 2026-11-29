@@ -30,6 +30,7 @@ Docker is the single source of truth for builds, nothing about them is stored in
 - Builds and pulls go on after the response is sent, so the actions return what they led to (`ServiceActionOutcome`) instead of waiting. A failed pull is only written to the server log.
 - The progress of a pull is kept in memory (`getServicePullProgress`) and streamed by `/api/services/[id]/pull/stream`. It's shown as two bars, the download and the extraction, on the service page and in the service list. Docker only knows the size of a layer once its download starts, so the totals grow and the bars can move back early on.
 - A deploy always starts the new container, so "Rebuild" and "Redeploy" also start a stopped service.
+- "Stop" stops the container and removes it (`stopServiceContainer`), also for the system services, so a stopped service has no container and its last logs aren't kept. Its start creates a new one, so it can't hold on to an image, a volume or an old network (#223). A container that crashes isn't stopped but restarted by Docker (`unless-stopped`), so it keeps its logs.
 
 ## Replacing Containers
 
