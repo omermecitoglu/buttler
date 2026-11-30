@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { deployBuildAction } from "~/actions/service";
 import BuildCommits from "~/components/services/BuildCommits";
+import BuildLog from "~/components/services/BuildLog";
 import DeployBuildForm from "~/components/services/DeployBuildForm";
 import Card from "~/components/ui/card";
 import { IMAGES_TO_KEEP, type ServiceBuild } from "~/core/docker/builds";
@@ -33,13 +34,18 @@ const ServiceBuilds = async ({ params }: ServiceBuildsProps) => {
   ]);
   if (!service) notFound();
 
-  const builds = service.type === "github" ? await getBuildsOfService(id) : [];
+  if (service.type !== "github") return <Card className="p-6 text-sm text-slate-500">{t("notBuilt")}</Card>;
+
+  const builds = await getBuildsOfService(id);
+  // A build that fails before BuildKit (e.g. while cloning) is only in the log
+  const buildLog = <BuildLog serviceId={id} serviceName={service.name} isBuilding={service.runtime.state === "building"} />;
 
   if (!builds || builds.length === 0) {
     return (
-      <Card className="p-6 text-sm text-slate-500">
-        {service.type !== "github" ? t("notBuilt") : builds ? t("empty") : t("unavailable")}
-      </Card>
+      <div className="flex flex-col gap-6">
+        <Card className="p-6 text-sm text-slate-500">{builds ? t("empty") : t("unavailable")}</Card>
+        {buildLog}
+      </div>
     );
   }
 
@@ -49,54 +55,57 @@ const ServiceBuilds = async ({ params }: ServiceBuildsProps) => {
   ));
 
   return (
-    <Card className="p-0">
-      <ul className="divide-y divide-slate-800/80">
-        {builds.map((build, index) => (
-          <li key={build.id} className="flex flex-col gap-2 px-6 py-4">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-              <span className={cn("rounded-full border px-2.5 py-0.5 text-xs font-medium", statusClasses[build.status])}>
-                {t(`status.${build.status}`)}
-              </span>
-              <span className="font-mono text-slate-200" title={build.commit ?? undefined}>
-                {build.commit?.slice(0, 7) ?? t("unknownCommit")}
-              </span>
-              {build.branch && <span className="font-mono text-slate-500">{build.branch}</span>}
-              {build.id === service.runtime.imageId && (
-                <span className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-xs text-slate-300">
-                  {t("deployed")}
+    <div className="flex flex-col gap-6">
+      <Card className="p-0">
+        <ul className="divide-y divide-slate-800/80">
+          {builds.map((build, index) => (
+            <li key={build.id} className="flex flex-col gap-2 px-6 py-4">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <span className={cn("rounded-full border px-2.5 py-0.5 text-xs font-medium", statusClasses[build.status])}>
+                  {t(`status.${build.status}`)}
                 </span>
-              )}
-              <span className="ml-auto flex gap-3 text-xs text-slate-500">
-                {build.status === "ready" && (
-                  <span>
-                    {format.number(build.size / 1e6, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 })}
+                <span className="font-mono text-slate-200" title={build.commit ?? undefined}>
+                  {build.commit?.slice(0, 7) ?? t("unknownCommit")}
+                </span>
+                {build.branch && <span className="font-mono text-slate-500">{build.branch}</span>}
+                {build.id === service.runtime.imageId && (
+                  <span className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-xs text-slate-300">
+                    {t("deployed")}
                   </span>
                 )}
-                {build.builtAt && (
-                  <span>{format.dateTime(new Date(build.builtAt), { dateStyle: "medium", timeStyle: "short" })}</span>
+                <span className="ml-auto flex gap-3 text-xs text-slate-500">
+                  {build.status === "ready" && (
+                    <span>
+                      {format.number(build.size / 1e6, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 })}
+                    </span>
+                  )}
+                  {build.builtAt && (
+                    <span>{format.dateTime(new Date(build.builtAt), { dateStyle: "medium", timeStyle: "short" })}</span>
+                  )}
+                </span>
+                {build.status === "ready" && build.id !== service.runtime.imageId && (
+                  <DeployBuildForm
+                    action={deployBuildAction.bind(null, id, build.id)}
+                    commit={build.commit?.slice(0, 7) ?? build.id.slice(7, 19)}
+                  />
                 )}
-              </span>
-              {build.status === "ready" && build.id !== service.runtime.imageId && (
-                <DeployBuildForm
-                  action={deployBuildAction.bind(null, id, build.id)}
-                  commit={build.commit?.slice(0, 7) ?? build.id.slice(7, 19)}
-                />
+              </div>
+              {build.commit && (
+                <BuildCommits serviceId={id} commit={build.commit} previousCommit={previousCommits[index]} />
               )}
-            </div>
-            {build.commit && (
-              <BuildCommits serviceId={id} commit={build.commit} previousCommit={previousCommits[index]} />
-            )}
-            {build.status === "ready" && build.tags.length > 0 && (
-              <p className="font-mono text-xs break-all text-slate-500">{build.tags.join(", ")}</p>
-            )}
-            {build.status === "failed" && (
-              <p className="font-mono text-xs break-words whitespace-pre-wrap text-rose-400">{build.error}</p>
-            )}
-          </li>
-        ))}
-      </ul>
-      <p className="border-t border-slate-800/80 px-6 py-3 text-xs text-slate-500">{t("kept", { count: IMAGES_TO_KEEP })}</p>
-    </Card>
+              {build.status === "ready" && build.tags.length > 0 && (
+                <p className="font-mono text-xs break-all text-slate-500">{build.tags.join(", ")}</p>
+              )}
+              {build.status === "failed" && (
+                <p className="font-mono text-xs break-words whitespace-pre-wrap text-rose-400">{build.error}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="border-t border-slate-800/80 px-6 py-3 text-xs text-slate-500">{t("kept", { count: IMAGES_TO_KEEP })}</p>
+      </Card>
+      {buildLog}
+    </div>
   );
 };
 
