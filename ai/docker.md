@@ -151,3 +151,14 @@ Logs are read live from Docker and never stored.
 - The stream ends with an `end` event when the container stops, or a `failure` event when the logs can't be read.
 - Docker only separates stdout and stderr for the containers without a TTY. The output of a container with a TTY is treated as stdout.
 - Buttler creates its containers without a TTY. The ones that were created with a TTY keep it until they are recreated.
+
+## Build Logs
+
+A build writes its output (clone, commit, BuildKit progress, deploy) to `logs/builds/<service id>.log` in the Buttler home, with the build secrets redacted (`openBuildLog` in `src/core/build-log.ts`). Every build appends to the same file, and the file is deleted with the service.
+
+- Every build begins with a `[<ISO time>] Build started` line. `findLastBuildStart` searches the file backwards for the last one, so the view begins with the last build, and a build output can't fake it because BuildKit prefixes its lines with `#<step>`.
+- `readBuildLog` follows the file (polling) while the service is marked as building (`isServiceBuilding`), and ends once it's not and the file is read to its end. The log is closed before the mark is removed, so nothing is missed.
+- Only the last `MAX_INITIAL_BYTES` (1 MiB) of a larger build are sent at first. The browser keeps the last 5000 lines (`useBuildLog`).
+- `/api/services/[id]/builds/log/stream` sends the lines as server-sent events. The ID of a message is the byte offset after its last line, so a reconnecting browser continues from there. A batch with `isNewBuild` begins a newer build, and the browser replaces its lines with it.
+- The stream ends with an `end` event when the service isn't being built, or a `failure` event when the file can't be read. A missing file ends it without lines.
+- The log is shown on the "Builds" tab (`BuildLog`), under the builds, because a build that fails before BuildKit (e.g. while cloning) is only in the log. It reconnects when the building state of the service changes.
