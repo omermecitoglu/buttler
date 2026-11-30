@@ -4,7 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { deployBuildAction } from "~/actions/service";
 import BuildCommits from "~/components/services/BuildCommits";
 import BuildLog from "~/components/services/BuildLog";
-import DeployBuildForm from "~/components/services/DeployBuildForm";
+import DeployBuildModal from "~/components/services/DeployBuildModal";
 import Card from "~/components/ui/card";
 import { IMAGES_TO_KEEP, type ServiceBuild } from "~/core/docker/builds";
 import { getBuildsOfService, getServiceWithLiveStatus } from "~/data/services";
@@ -84,8 +84,9 @@ const ServiceBuilds = async ({ params }: ServiceBuildsProps) => {
                   )}
                 </span>
                 {build.status === "ready" && build.id !== service.runtime.imageId && (
-                  <DeployBuildForm
+                  <DeployBuildModal
                     action={deployBuildAction.bind(null, id, build.id)}
+                    name={service.name}
                     commit={build.commit?.slice(0, 7) ?? build.id.slice(7, 19)}
                   />
                 )}

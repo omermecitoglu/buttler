@@ -656,6 +656,11 @@
       "deploy": "Deploy",
       "deploying": "Deploying…",
       "deployBuild": "Deploy the build {commit}",
+      "deployment": {
+        "title": "Deploy {commit}",
+        "description": "The container of {name} is replaced with one from the build {commit}, which takes it offline for a moment. The other builds stay in the list and can be deployed again.",
+        "submit": "Deploy build"
+      },
       "kept": "The last {count} builds are kept, older images are removed.",
       "messages": {
         "deploy_failed": "The build could not be deployed. The reason is in the server log.",
