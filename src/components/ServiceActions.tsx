@@ -11,6 +11,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useTransition } from "react";
 import { redeployService, restartService, startService, stopService, triggerBuild } from "~/actions/service";
+import ConfirmActionModal from "~/components/ConfirmActionModal";
 import Button from "~/components/ui/button";
 import DisabledReason from "~/components/ui/disabled-reason";
 import type { ContainerRuntimeStatus } from "~/core/docker/status";
@@ -28,6 +29,7 @@ type ServiceActionName = keyof typeof actions;
 
 export type ServiceActionsProps = {
   serviceId: string,
+  serviceName: string,
   type: "github" | "dockerhub" | "system",
   status: ContainerRuntimeStatus,
   /** Stopping or restarting the service would cut the connection of this page */
@@ -38,6 +40,7 @@ export type ServiceActionsProps = {
 
 const ServiceActions = ({
   serviceId,
+  serviceName,
   type,
   status,
   carriesThisPage = false,
@@ -91,21 +94,35 @@ const ServiceActions = ({
     <div className="flex flex-wrap items-center gap-2">
       {hasLiveContainer ? (
         <>
-          <DisabledReason reason={carriesThisPage ? t("carriesThisPage") : null}>
-            <Button
-              size="xs"
-              variant="outline"
-              disabled={isDisabled || carriesThisPage}
-              onClick={() => run("stop")}
-              className="gap-1.5 text-slate-300 hover:text-rose-400 hover:border-rose-500/40"
-            >
-              <FontAwesomeIcon
-                icon={pendingAction === "stop" ? faSpinner : faStop}
-                className={pendingAction === "stop" ? "size-3 animate-spin text-rose-400" : "size-3 text-rose-400"}
-              />
-              <span>{pendingAction === "stop" ? t("stopping") : t("stop")}</span>
-            </Button>
-          </DisabledReason>
+          <ConfirmActionModal
+            action={() => {
+              // The toast shows the progress, so the modal is closed right away
+              run("stop");
+              return Promise.resolve({});
+            }}
+            messages={{}}
+            trigger={open => (
+              <DisabledReason reason={carriesThisPage ? t("carriesThisPage") : null}>
+                <Button
+                  size="xs"
+                  variant="outline"
+                  disabled={isDisabled || carriesThisPage}
+                  onClick={open}
+                  className="gap-1.5 text-slate-300 hover:text-rose-400 hover:border-rose-500/40"
+                >
+                  <FontAwesomeIcon
+                    icon={pendingAction === "stop" ? faSpinner : faStop}
+                    className={pendingAction === "stop" ? "size-3 animate-spin text-rose-400" : "size-3 text-rose-400"}
+                  />
+                  <span>{pendingAction === "stop" ? t("stopping") : t("stop")}</span>
+                </Button>
+              </DisabledReason>
+            )}
+            title={t("stopConfirmation.title", { name: serviceName })}
+            description={t("stopConfirmation.description", { name: serviceName })}
+            submitLabel={t("stopConfirmation.submit")}
+            submittingLabel={t("stopping")}
+          />
           <DisabledReason reason={carriesThisPage ? t("carriesThisPage") : null}>
             <Button
               size="xs"

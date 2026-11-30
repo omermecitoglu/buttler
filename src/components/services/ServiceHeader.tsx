@@ -64,6 +64,7 @@ const ServiceHeader = async ({ params }: ServiceHeaderProps) => {
       </div>
       <ServiceActions
         serviceId={service.id}
+        serviceName={service.name}
         type={service.type}
         status={status}
         carriesThisPage={carriesThisPage}

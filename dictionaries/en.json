@@ -306,6 +306,11 @@
         "restarting": "Restarting...",
         "buildFirst": "Build the service first, it has no image to start from.",
         "carriesThisPage": "This service carries this page. Open Buttler at localhost, or at the IP and port of the host, to do this.",
+        "stopConfirmation": {
+          "title": "Stop {name}",
+          "description": "The container of {name} is removed, so it can't be reached at its domains, ports or links until it's started again.",
+          "submit": "Stop service"
+        },
         "toasts": {
           "pending": {
             "start": "Starting the service...",
