@@ -178,8 +178,6 @@
         "button": "Remove domain",
         "title": "Remove {hostname}",
         "description": "The dashboard will no longer be reachable at {hostname}. If you are using it right now, you will lose access until you open Buttler at another address.",
-        "close": "Close",
-        "cancel": "Cancel",
         "submit": "Remove domain",
         "submitting": "Removing..."
       },
@@ -638,8 +636,6 @@
         "hostPath": "Not a Docker volume, always kept",
         "outside": "Not created by Buttler, always kept"
       },
-      "close": "Close",
-      "cancel": "Cancel",
       "submit": "Delete service",
       "submitting": "Deleting...",
       "messages": {
