@@ -673,6 +673,18 @@
         "ready": "Ready",
         "building": "Building",
         "failed": "Failed"
+      },
+      "log": {
+        "title": "Build Log",
+        "empty": "This service has no build log yet.",
+        "error": "Failed to load the build log.",
+        "status": {
+          "connecting": "Connecting",
+          "live": "Live",
+          "reconnecting": "Reconnecting",
+          "stopped": "Not building",
+          "failed": "Disconnected"
+        }
       }
     },
     "logs": {
