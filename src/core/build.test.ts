@@ -8,11 +8,11 @@ import {
   deleteBuildLog,
   deployBuild,
   findLatestImage,
-  getBuildLogPath,
   getImageRepository,
   startBuilding,
   startGitHubService,
 } from "./build";
+import { getBuildLogPath } from "./build-log";
 import { ServiceDeletingError, isServiceBuilding, markServiceDeleting } from "./docker/status";
 
 const mocks = vi.hoisted(() => ({
