@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { syncDomainsAction, takeOverDomainAction } from "~/actions/domain";
 import DomainActionForm from "~/components/domains/DomainActionForm";
+import TakeOverDomainModal from "~/components/domains/TakeOverDomainModal";
 import type { DomainStatus } from "~/core/cloudflare/domains";
 
 export type DomainProblemProps = {
@@ -17,10 +18,10 @@ const DomainProblem = async ({ hostname, status: { state, failure, details } }: 
     return (
       <div className="space-y-2">
         <p className="text-xs break-words text-amber-400">{t("failures.taken", { hostname, details })}</p>
-        <DomainActionForm
+        <TakeOverDomainModal
           action={takeOverDomainAction.bind(null, hostname, details)}
-          label={t("replace")}
-          pendingLabel={t("replacing")}
+          hostname={hostname}
+          records={details}
         />
       </div>
     );
