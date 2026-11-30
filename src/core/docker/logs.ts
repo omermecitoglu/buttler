@@ -36,15 +36,20 @@ export function parseTimestamp(timestamp: string): bigint | null {
   return (BigInt(milliseconds) * NANOSECONDS_PER_MILLISECOND) + BigInt(fraction.padEnd(9, "0"));
 }
 
+/** Returns the text of a line as a terminal shows it */
+export function toVisibleText(content: string) {
+  // A carriage return moves the cursor back to the beginning, what's written before it is not visible
+  const visible = content.replace(/\r+$/, "").split("\r").at(-1) ?? "";
+  return stripVTControlCharacters(visible);
+}
+
 function parseLine(stream: LogStreamName, rawLine: string): LogLine {
   const timestamp = TIMESTAMP_PATTERN.exec(rawLine);
   const content = timestamp ? rawLine.slice(timestamp[0].length) : rawLine;
-  // A carriage return moves the cursor back to the beginning, what's written before it is not visible
-  const visible = content.replace(/\r+$/, "").split("\r").at(-1) ?? "";
   return {
     stream,
     timestamp: timestamp ? timestamp[1] : null,
-    text: stripVTControlCharacters(visible),
+    text: toVisibleText(content),
   };
 }
 

@@ -1,7 +1,7 @@
 import "server-only";
 import fs from "node:fs";
-import path from "node:path";
 import { after } from "next/server";
+import { getBuildLogPath, openBuildLog } from "~/core/build-log";
 import { buildImage } from "~/core/docker";
 import { listServiceImages, pruneServiceImages } from "~/core/docker/builds";
 import {
@@ -22,14 +22,9 @@ import { cloneRepo, deleteRepo, parseRepository } from "~/core/git";
 import { getInstallationTokenForOwner } from "~/core/github/app";
 import { createRedactor } from "~/core/redact";
 import { getSharedState } from "~/core/shared-state";
-import { getFilePath } from "~/core/storage";
 
 const runningBuilds = getSharedState("running-builds", () => new Map<string, Promise<void>>());
 const queuedBuilds = getSharedState("queued-builds", () => new Map<string, Promise<void>>());
-
-export function getBuildLogPath(serviceId: string) {
-  return getFilePath("logs/builds", `${serviceId}.log`);
-}
 
 export async function deleteBuildLog(serviceId: string) {
   await fs.promises.rm(getBuildLogPath(serviceId), { force: true });
@@ -68,21 +63,6 @@ async function cleanUpImages(serviceId: string) {
     // eslint-disable-next-line no-console
     console.error(`Failed to remove the old images of service ${serviceId}:`, error);
   }
-}
-
-function openBuildLog(serviceId: string) {
-  const logPath = getBuildLogPath(serviceId);
-  fs.mkdirSync(path.dirname(logPath), { recursive: true });
-  const stream = fs.createWriteStream(logPath, { flags: "a", mode: 0o600 });
-  stream.on("error", error => {
-    // eslint-disable-next-line no-console
-    console.error(`Failed to write the build log of service ${serviceId}:`, error);
-  });
-  return {
-    write: (text: string) => void stream.write(text),
-    line: (text: string) => void stream.write(`[${new Date().toISOString()}] ${text}\n`),
-    close: () => void stream.end(),
-  };
 }
 
 async function runPipeline(service: ServiceRef) {
@@ -137,7 +117,7 @@ async function runPipeline(service: ServiceRef) {
       log.line(`Failed: ${output.redact(error instanceof Error ? error.message : String(error))}`);
       throw error;
     } finally {
-      log.close();
+      await log.close();
       await deleteRepo(service.id);
     }
   } finally {
