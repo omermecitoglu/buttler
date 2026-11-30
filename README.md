@@ -127,6 +127,8 @@ The admin can let other people in by adding their GitHub handles in **Settings**
 | `buttler restart` | Stops and starts Buttler. |
 | `buttler update` | Installs the latest version of the same channel (`latest` or `alpha`) and starts it again. If npm needs `sudo`, it prints the command instead. |
 | `buttler version` | Prints the version, also `buttler -v`. |
+| `buttler service install` | Starts Buttler with the host, as a systemd user service (Linux only). It also enables lingering, so Buttler starts before you log in. If that needs `sudo`, it prints the command instead. |
+| `buttler service remove` | Removes the service. Buttler keeps running until it's stopped, and lingering stays enabled. |
 
 The server log is at `~/.buttler/buttler.log`, the log of the previous start is `buttler.log.old`.
 
