@@ -1,62 +1,89 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
 import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
-import { faXmark } from "@fortawesome/free-solid-svg-icons/faXmark";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { AnimatedPopup, DialogBackdrop, DialogTitle } from "@omer-x/tailwind-ui-kit/dialog";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import DeleteServiceForm, { type DeleteServiceFormProps } from "~/components/services/DeleteServiceForm";
+import { useId } from "react";
+import ConfirmActionModal from "~/components/ConfirmActionModal";
 import Button from "~/components/ui/button";
+import Label from "~/components/ui/label";
+import type { ServiceVolume } from "~/data/services";
 
-export type DeleteServiceModalProps = Pick<DeleteServiceFormProps, "action" | "volumes" | "inheritors"> & {
+export type DeleteServiceModalProps = {
+  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+  volumes: ServiceVolume[],
+  /** The running services that inherit its variables, which keep them until they are recreated */
+  inheritors: string[],
   name: string,
   disabled: boolean,
 };
 
 const DeleteServiceModal = ({ action, volumes, inheritors, name, disabled }: DeleteServiceModalProps) => {
   const t = useTranslations("ServicePage.delete");
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const idPrefix = useId();
+
+  const handleAction = (state: unknown, formData: FormData) => {
+    // Read from the form, because it's reset after a failure. What is submitted must be what is seen.
+    formData.set("volumes", JSON.stringify(formData.getAll("chosenVolume")));
+    return action(state, formData);
+  };
 
   return (
-    <>
-      <Button
-        size="xs"
-        variant="outline"
-        disabled={disabled}
-        onClick={() => setOpen(true)}
-        className="gap-1.5 text-slate-300 hover:text-rose-400 hover:border-rose-500/40"
-      >
-        <FontAwesomeIcon icon={faTrash} className="size-3 text-rose-400" />
-        <span>{t("button")}</span>
-      </Button>
-      <Dialog.Root open={open} onOpenChange={setOpen}>
-        <Dialog.Portal>
-          <Dialog.Backdrop render={<DialogBackdrop className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />} />
-          <Dialog.Popup
-            render={(
-              <AnimatedPopup
-                className="z-50 mt-0 flex max-h-[90dvh] w-full max-w-[min(32rem,calc(100vw-2rem))] flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
-              />
-            )}
-          >
-            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-800 px-6 py-4">
-              <Dialog.Title render={<DialogTitle className="min-w-0 truncate text-base font-semibold text-slate-100" />}>
-                {t("title", { name })}
-              </Dialog.Title>
-              <Button size="xs" variant="ghost" onClick={close} aria-label={t("close")} className="size-7 shrink-0 p-0">
-                <FontAwesomeIcon icon={faXmark} className="size-3.5" />
-              </Button>
-            </div>
-            <div className="overflow-y-auto p-6">
-              <DeleteServiceForm action={action} volumes={volumes} inheritors={inheritors} onClose={close} />
-            </div>
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
-    </>
+    <ConfirmActionModal
+      action={handleAction}
+      messages={{
+        delete_failed: t("messages.delete_failed"),
+        service_busy: t("messages.service_busy"),
+      }}
+      trigger={open => (
+        <Button
+          size="xs"
+          variant="outline"
+          disabled={disabled}
+          onClick={open}
+          className="gap-1.5 text-slate-300 hover:text-rose-400 hover:border-rose-500/40"
+        >
+          <FontAwesomeIcon icon={faTrash} className="size-3 text-rose-400" />
+          <span>{t("button")}</span>
+        </Button>
+      )}
+      title={t("title", { name })}
+      description={t("description")}
+      submitLabel={t("submit")}
+      submittingLabel={t("submitting")}
+      recreateOptions={inheritors.length > 0
+        ? [{ name: "recreate", label: t("recreateInheritors", { names: inheritors.join(", ") }) }]
+        : []}
+    >
+      {volumes.length > 0 && (
+        <fieldset className="rounded-lg border border-slate-800 bg-slate-950/50 p-4">
+          <legend className="sr-only">{t("volumes")}</legend>
+          <p aria-hidden className="text-sm font-semibold text-slate-200">{t("volumes")}</p>
+          <p className="mt-1 text-xs text-slate-500">{t("volumesHelp")}</p>
+          <ul className="mt-3 space-y-2">
+            {volumes.map(({ name: volume, keptAs }, index) => {
+              const id = `${idPrefix}-${index}`;
+              return (
+                <li key={volume} className="flex items-start gap-2">
+                  <input
+                    id={id}
+                    type="checkbox"
+                    name="chosenVolume"
+                    value={volume}
+                    disabled={keptAs !== null}
+                    className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-rose-500"
+                  />
+                  <Label htmlFor={id} className="min-w-0 font-mono font-normal tracking-normal break-all normal-case">
+                    {volume}
+                    {keptAs && <span className="ml-2 font-sans text-slate-500">{t(`keptAs.${keptAs}`)}</span>}
+                  </Label>
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
+      )}
+    </ConfirmActionModal>
   );
 };
 
