@@ -828,6 +828,11 @@
     "retrying": "Trying...",
     "replace": "Replace the DNS records",
     "replacing": "Replacing...",
+    "takeover": {
+      "title": "Replace the DNS records of {hostname}",
+      "description": "These DNS records of {hostname} are deleted and replaced with the ones of Buttler: {records}. Whatever uses them will stop working.",
+      "submit": "Replace records"
+    },
     "states": {
       "active": "Active",
       "pending": "Pending",
