@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { Command } from "commander";
 import { getLogPath, openLogFile } from "./core/log-file";
 import { getSetupLink } from "./core/setup-code";
-import { checkFile, getFilePath, removeFile, saveFile } from "./core/storage";
+import { checkFile, getFilePath, readFileContent, removeFile, saveFile } from "./core/storage";
 
 /* eslint-disable no-console */
 
@@ -87,12 +87,29 @@ function printAddress() {
   console.log(setupLink === null ? `Buttler is at ${DASHBOARD_URL}` : `Open this link to set up Buttler:\n\n  ${setupLink}\n`);
 }
 
+function isRunning(pid: number) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Returns null if there is no PID file or it doesn't belong to a running process */
+async function readRunningPid() {
+  const content = await readFileContent("", PID_FILE);
+  if (content === null) return null;
+  const pid = parseInt(content);
+  return !isNaN(pid) && isRunning(pid) ? pid : null;
+}
+
 async function start(development: boolean) {
   if (development) {
     await stop();
   }
-  const exists = await checkFile("", PID_FILE);
-  if (exists) {
+  // The PID file stays if the server didn't stop with "buttler stop", e.g. after a reboot
+  if (await readRunningPid() !== null) {
     console.warn("the application is already running");
     printAddress();
     return;
@@ -115,15 +132,6 @@ async function start(development: boolean) {
     printAddress();
   }
   if (!development) console.log(`The server log is at ${getLogPath()}`);
-}
-
-function isRunning(pid: number) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /** The port is not free until the process is gone */
@@ -208,7 +216,7 @@ async function update() {
     process.exitCode = 1;
     return;
   }
-  const wasRunning = await checkFile("", PID_FILE);
+  const wasRunning = await readRunningPid() !== null;
   // npm replaces the files that the running server uses
   if (wasRunning) await stop();
   console.log(`updating Buttler from ${installedVersion} to ${publishedVersion}`);
