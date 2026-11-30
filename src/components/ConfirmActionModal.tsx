@@ -11,13 +11,27 @@ import Button from "~/components/ui/button";
 import DisabledReason from "~/components/ui/disabled-reason";
 import Form from "~/components/ui/form";
 
-export type ConfirmActionModalProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
-  messages: Record<string, string>,
+type DefaultTrigger = {
   /** The text of the button that opens the modal */
   buttonLabel: string,
   /** Tells which item the button is for, when the label doesn't */
   buttonAriaLabel?: string,
+  /** Disables the button, and tells why on hover */
+  disabledReason?: string | null,
+  trigger?: never,
+};
+
+type CustomTrigger = {
+  /** Renders the button that opens the modal, instead of the default one */
+  trigger: (open: () => void) => ReactNode,
+  buttonLabel?: never,
+  buttonAriaLabel?: never,
+  disabledReason?: never,
+};
+
+export type ConfirmActionModalProps = (DefaultTrigger | CustomTrigger) & {
+  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+  messages: Record<string, string>,
   title: string,
   description: ReactNode,
   submitLabel: string,
@@ -26,8 +40,8 @@ export type ConfirmActionModalProps = {
   recreateOptions?: { name: string, label: string }[],
   /** Sees the result before the modal is closed, e.g. when the item is gone with it */
   onResult?: (result: Record<string, string>) => void,
-  /** Disables the button, and tells why on hover */
-  disabledReason?: string | null,
+  /** Extra fields of the form, after the description. They are disabled while the action runs. */
+  children?: ReactNode,
 };
 
 /** A button that asks for a confirmation in a modal before it runs a destructive action */
@@ -43,6 +57,8 @@ const ConfirmActionModal = ({
   recreateOptions = [],
   onResult,
   disabledReason,
+  trigger,
+  children,
 }: ConfirmActionModalProps) => {
   const t = useTranslations("Confirm");
   const [open, setOpen] = useState(false);
@@ -69,19 +85,21 @@ const ConfirmActionModal = ({
 
   return (
     <>
-      <DisabledReason reason={disabledReason}>
-        <Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          disabled={!!disabledReason}
-          onClick={() => handleOpenChange(true)}
-          aria-label={buttonAriaLabel}
-          className="text-slate-400 hover:text-rose-400"
-        >
-          {buttonLabel}
-        </Button>
-      </DisabledReason>
+      {trigger ? trigger(() => handleOpenChange(true)) : (
+        <DisabledReason reason={disabledReason}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            disabled={!!disabledReason}
+            onClick={() => handleOpenChange(true)}
+            aria-label={buttonAriaLabel}
+            className="text-slate-400 hover:text-rose-400"
+          >
+            {buttonLabel}
+          </Button>
+        </DisabledReason>
+      )}
       <Dialog.Root open={open} onOpenChange={handleOpenChange}>
         <Dialog.Portal>
           <Dialog.Backdrop render={<DialogBackdrop className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />} />
@@ -103,6 +121,7 @@ const ConfirmActionModal = ({
             <div className="overflow-y-auto p-6">
               <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-6">
                 <p className="text-sm break-words text-slate-300">{description}</p>
+                {children && <fieldset disabled={isSubmitting} className="contents">{children}</fieldset>}
                 <RecreateSubmit
                   options={recreateOptions.map(option => ({
                     ...option,
