@@ -4,6 +4,7 @@ import Authorized from "~/components/auth/Authorized";
 import ServicePanelSkeleton from "~/components/services/ServicePanelSkeleton";
 import CloudflareSettings from "~/components/settings/CloudflareSettings";
 import DashboardDomain from "~/components/settings/DashboardDomain";
+import LanguageSettings from "~/components/settings/LanguageSettings";
 import SystemServices from "~/components/settings/SystemServices";
 import UserWhitelist from "~/components/settings/UserWhitelist";
 
@@ -19,6 +20,7 @@ export default async function({ searchParams }: PageProps<"/[locale]/settings">)
       <Suspense fallback={<ServicePanelSkeleton />}>
         <Authorized adminOnly>
           <div className="flex flex-col gap-6">
+            <LanguageSettings />
             <Suspense fallback={<ServicePanelSkeleton />}>
               <CloudflareSettings searchParams={searchParams} />
             </Suspense>

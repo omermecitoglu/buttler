@@ -150,6 +150,11 @@
         "remove_failed": "This user could not be removed."
       }
     },
+    "language": {
+      "title": "Language",
+      "description": "The language that Buttler is shown in.",
+      "label": "Language"
+    },
     "systemServices": {
       "title": "System services",
       "description": "Buttler runs the reverse proxy and the Cloudflare tunnel as services of its own. Their pages keep working when they are hidden from the services list.",
