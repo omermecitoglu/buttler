@@ -2,6 +2,7 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { closeSync, readFileSync } from "node:fs";
 import fs, { constants } from "node:fs/promises";
+import { userInfo } from "node:os";
 import { dirname, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,7 @@ import { Command } from "commander";
 import { getLogPath, openLogFile } from "./core/log-file";
 import { getSetupLink } from "./core/setup-code";
 import { checkFile, getFilePath, readFileContent, removeFile, saveFile } from "./core/storage";
+import { SERVICE_NAME, createUnitFile, getUnitPath } from "./core/system-service";
 
 /* eslint-disable no-console */
 
@@ -232,6 +234,57 @@ async function update() {
   }
 }
 
+async function installService() {
+  if (process.platform !== "linux") {
+    console.error("the system service is only supported on Linux");
+    process.exitCode = 1;
+    return;
+  }
+  const unitPath = getUnitPath();
+  await fs.mkdir(dirname(unitPath), { recursive: true });
+  await fs.writeFile(unitPath, createUnitFile({
+    nodePath: process.execPath,
+    cliPath: __filename,
+    pidPath: getFilePath("", PID_FILE),
+    envPath: process.env.PATH ?? "",
+    buttlerHome: process.env.BUTTLER_HOME ? resolve(process.env.BUTTLER_HOME) : undefined,
+  }));
+  const enabled = await runChildProcess("systemctl", ["--user", "daemon-reload"]) &&
+    await runChildProcess("systemctl", ["--user", "enable", SERVICE_NAME]);
+  if (!enabled) {
+    console.error("the service could not be enabled");
+    process.exitCode = 1;
+    return;
+  }
+  // The services of a user only start before the user logs in if the user lingers
+  const lingers = await runChildProcess("loginctl", ["enable-linger"]);
+  if (!lingers) {
+    console.warn("Buttler will only start after you log in, unless you run this command:");
+    console.warn(`\n  sudo loginctl enable-linger ${userInfo().username}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log("Buttler will start with the host");
+}
+
+/** Buttler keeps running, other services of the user may need the lingering */
+async function removeService() {
+  const unitPath = getUnitPath();
+  try {
+    await fs.access(unitPath);
+  } catch {
+    return console.warn("the service was not installed");
+  }
+  if (!(await runChildProcess("systemctl", ["--user", "disable", SERVICE_NAME]))) {
+    console.error("the service could not be disabled");
+    process.exitCode = 1;
+    return;
+  }
+  await fs.rm(unitPath);
+  await runChildProcess("systemctl", ["--user", "daemon-reload"]);
+  console.log("Buttler won't start with the host anymore");
+}
+
 const program = new Command();
 program.version(getVersion(), "-v, --version", "prints the version");
 program.command("version").description("prints the version").action(() => console.log(getVersion()));
@@ -240,4 +293,7 @@ program.command("start").description("starts the application").action(() => star
 program.command("stop").description("stops the application").action(stop);
 program.command("restart").description("restarts the application").action(restart);
 program.command("update").description("updates the application and restarts it").action(update);
+const service = program.command("service").description("starts the application with the host");
+service.command("install").description("installs the application as a systemd user service").action(installService);
+service.command("remove").description("removes the systemd user service").action(removeService);
 program.parse(process.argv);
