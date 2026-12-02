@@ -256,6 +256,16 @@ async function installService() {
     process.exitCode = 1;
     return;
   }
+  // systemd doesn't track a server that "buttler start" started by hand, the service starts its own
+  if (await readRunningPid() !== null) await stop();
+  console.log("the application is starting");
+  if (!(await runChildProcess("systemctl", ["--user", "start", SERVICE_NAME]))) {
+    console.error("the service could not be started");
+    process.exitCode = 1;
+    return;
+  }
+  console.log("the application has started");
+  printAddress();
   // The services of a user only start before the user logs in if the user lingers
   const lingers = await runChildProcess("loginctl", ["enable-linger"]);
   if (!lingers) {
@@ -275,14 +285,14 @@ async function removeService() {
   } catch {
     return console.warn("the service was not installed");
   }
-  if (!(await runChildProcess("systemctl", ["--user", "disable", SERVICE_NAME]))) {
+  if (!(await runChildProcess("systemctl", ["--user", "disable", "--now", SERVICE_NAME]))) {
     console.error("the service could not be disabled");
     process.exitCode = 1;
     return;
   }
   await fs.rm(unitPath);
   await runChildProcess("systemctl", ["--user", "daemon-reload"]);
-  console.log("Buttler won't start with the host anymore");
+  console.log("Buttler is stopped and won't start with the host anymore");
 }
 
 const program = new Command();
