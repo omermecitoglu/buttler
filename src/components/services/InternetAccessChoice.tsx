@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 

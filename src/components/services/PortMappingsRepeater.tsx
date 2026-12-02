@@ -4,7 +4,7 @@ import { faNetworkWired } from "@fortawesome/free-solid-svg-icons/faNetworkWired
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { useEffect, useState } from "react";
 import Button from "~/components/ui/button";
 import Input from "~/components/ui/input";

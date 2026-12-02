@@ -1,5 +1,5 @@
 import { BaseInput } from "@omer-x/tailwind-ui-kit/form";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import type { ComponentProps } from "react";
 
 export type InputProps = ComponentProps<typeof BaseInput>;

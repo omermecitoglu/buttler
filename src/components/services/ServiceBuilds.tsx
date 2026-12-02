@@ -1,4 +1,4 @@
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { deployBuildAction } from "~/actions/service";

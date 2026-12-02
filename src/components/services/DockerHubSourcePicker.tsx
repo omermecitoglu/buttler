@@ -3,7 +3,7 @@ import { faDocker } from "@fortawesome/free-brands-svg-icons/faDocker";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { faTag } from "@fortawesome/free-solid-svg-icons/faTag";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";

@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { type ComponentProps, useLayoutEffect, useRef } from "react";
 
 export type TextareaProps = ComponentProps<"textarea"> & {
