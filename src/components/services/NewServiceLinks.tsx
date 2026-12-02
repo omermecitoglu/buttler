@@ -103,13 +103,13 @@ const NewServiceLinks = ({ items, onChange, options }: NewServiceLinksProps) => 
                 <p className="text-xs text-slate-500">{tInheritance("nothingShared", { name: option.name })}</p>
               ) : (
                 <div className="space-y-3">
-                  <div className="flex items-start gap-2">
+                  <div className="flex items-center gap-2">
                     <input
                       id={`${idPrefix}-${option.id}-inherits`}
                       type="checkbox"
                       checked={item.inherits}
                       onChange={event => update(option.id, { inherits: event.target.checked })}
-                      className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
+                      className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
                     />
                     <Label htmlFor={`${idPrefix}-${option.id}-inherits`} className="font-normal tracking-normal normal-case">
                       {tInheritance("inherit", { name: option.name })}

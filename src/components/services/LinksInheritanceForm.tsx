@@ -91,13 +91,13 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
     }
     return (
       <div className="space-y-3">
-        <div className="flex items-start gap-2">
+        <div className="flex items-center gap-2">
           <input
             id={`${idPrefix}-${linkId}-inherits`}
             type="checkbox"
             checked={state.inherits}
             onChange={event => update(linkId, state, { inherits: event.target.checked })}
-            className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
+            className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
           />
           <Label htmlFor={`${idPrefix}-${linkId}-inherits`} className="font-normal tracking-normal normal-case">
             {t("inherit", { name: inheritance.sourceName })}
