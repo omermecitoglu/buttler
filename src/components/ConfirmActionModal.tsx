@@ -1,15 +1,15 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
 import { faXmark } from "@fortawesome/free-solid-svg-icons/faXmark";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { AnimatedPopup, DialogBackdrop, DialogTitle } from "@omer-x/tailwind-ui-kit/dialog";
+import { BaseDialog } from "@omer-x/tailwind-ui-kit/dialog";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import RecreateSubmit from "~/components/services/RecreateSubmit";
 import Button from "~/components/ui/button";
 import DisabledReason from "~/components/ui/disabled-reason";
 import Form from "~/components/ui/form";
+import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 
 type DefaultTrigger = {
   /** The text of the button that opens the modal */
@@ -29,8 +29,8 @@ type CustomTrigger = {
   disabledReason?: never,
 };
 
-export type ConfirmActionModalProps = (DefaultTrigger | CustomTrigger) & {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type ConfirmActionModalProps<Data> = (DefaultTrigger | CustomTrigger) & {
+  action: FormAction<Data>,
   messages: Record<string, string>,
   title: string,
   description: ReactNode,
@@ -39,13 +39,13 @@ export type ConfirmActionModalProps = (DefaultTrigger | CustomTrigger) & {
   /** Checkboxes that recreate containers after the action, sent with "on" when they are checked */
   recreateOptions?: { name: string, label: string }[],
   /** Sees the result before the modal is closed, e.g. when the item is gone with it */
-  onResult?: (result: Record<string, string>) => void,
+  onResult?: (result: FormActionState<Data>) => void,
   /** Extra fields of the form, after the description. They are disabled while the action runs. */
   children?: ReactNode,
 };
 
 /** A button that asks for a confirmation in a modal before it runs a destructive action */
-const ConfirmActionModal = ({
+const ConfirmActionModal = <Data,>({
   action,
   messages,
   buttonLabel,
@@ -59,7 +59,7 @@ const ConfirmActionModal = ({
   disabledReason,
   trigger,
   children,
-}: ConfirmActionModalProps) => {
+}: ConfirmActionModalProps<Data>) => {
   const t = useTranslations("Confirm");
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -71,12 +71,12 @@ const ConfirmActionModal = ({
     if (next) setChecked([]);
   };
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     setIsSubmitting(true);
     try {
       const result = await action(state, formData);
       onResult?.(result);
-      if (Object.keys(result).length === 0) close();
+      if (result.status === "success") close();
       return result;
     } finally {
       setIsSubmitting(false);
@@ -100,47 +100,41 @@ const ConfirmActionModal = ({
           </Button>
         </DisabledReason>
       )}
-      <Dialog.Root open={open} onOpenChange={handleOpenChange}>
-        <Dialog.Portal>
-          <Dialog.Backdrop render={<DialogBackdrop className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />} />
-          <Dialog.Popup
-            render={(
-              <AnimatedPopup
-                className="z-50 mt-0 flex max-h-[90dvh] w-full max-w-[min(32rem,calc(100vw-2rem))] flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
-              />
-            )}
-          >
-            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-800 px-6 py-4">
-              <Dialog.Title render={<DialogTitle className="min-w-0 truncate text-base font-semibold text-slate-100" />}>
-                {title}
-              </Dialog.Title>
-              <Button size="xs" variant="ghost" onClick={close} aria-label={t("close")} className="size-7 shrink-0 p-0">
-                <FontAwesomeIcon icon={faXmark} className="size-3.5" />
-              </Button>
-            </div>
-            <div className="overflow-y-auto p-6">
-              <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-6">
-                <p className="text-sm break-words text-slate-300">{description}</p>
-                {children && <fieldset disabled={isSubmitting} className="contents">{children}</fieldset>}
-                <RecreateSubmit
-                  options={recreateOptions.map(option => ({
-                    ...option,
-                    checked: checked.includes(option.name),
-                    onChange: (isChecked: boolean) => setChecked(isChecked
-                      ? [...checked, option.name]
-                      : checked.filter(name => name !== option.name)),
-                  }))}
-                  submitLabel={isSubmitting ? submittingLabel : submitLabel}
-                  submitProps={{ variant: "danger" }}
-                  isSaving={isSubmitting}
-                >
-                  <Button type="button" variant="ghost" size="sm" onClick={close}>{t("cancel")}</Button>
-                </RecreateSubmit>
-              </Form>
-            </div>
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <BaseDialog.Root open={open} onOpenChange={handleOpenChange}>
+        <BaseDialog.Popup
+          renderBackdrop={<div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />}
+          className="z-50 mt-0 flex max-h-[90dvh] w-full max-w-[min(32rem,calc(100vw-2rem))] flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
+        >
+          <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-800 px-6 py-4">
+            <BaseDialog.Title className="min-w-0 truncate text-base font-semibold text-slate-100">
+              {title}
+            </BaseDialog.Title>
+            <Button size="xs" variant="ghost" onClick={close} iconOnly aria-label={t("close")} className="size-7 shrink-0">
+              <FontAwesomeIcon icon={faXmark} className="size-3.5" />
+            </Button>
+          </div>
+          <div className="overflow-y-auto p-6">
+            <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-6">
+              <p className="text-sm break-words text-slate-300">{description}</p>
+              {children && <fieldset disabled={isSubmitting} className="contents">{children}</fieldset>}
+              <RecreateSubmit
+                options={recreateOptions.map(option => ({
+                  ...option,
+                  checked: checked.includes(option.name),
+                  onChange: (isChecked: boolean) => setChecked(isChecked
+                    ? [...checked, option.name]
+                    : checked.filter(name => name !== option.name)),
+                }))}
+                submitLabel={isSubmitting ? submittingLabel : submitLabel}
+                submitProps={{ variant: "danger" }}
+                isSaving={isSubmitting}
+              >
+                <Button type="button" variant="ghost" size="sm" onClick={close}>{t("cancel")}</Button>
+              </RecreateSubmit>
+            </Form>
+          </div>
+        </BaseDialog.Popup>
+      </BaseDialog.Root>
     </>
   );
 };

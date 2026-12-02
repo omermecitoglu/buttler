@@ -8,23 +8,24 @@ import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type AddUserFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type AddUserFormProps<Data> = {
+  action: FormAction<Data>,
 };
 
-const AddUserForm = ({ action }: AddUserFormProps) => {
+const AddUserForm = <Data,>({ action }: AddUserFormProps<Data>) => {
   const t = useTranslations("SettingsPage.users");
   const id = useId();
   // Uncontrolled inputs are reset when the action fails
   const [login, setLogin] = useState("");
   const [isAdding, setIsAdding] = useState(false);
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     setIsAdding(true);
     try {
       const result = await action(state, formData);
-      if (Object.keys(result).length === 0) setLogin("");
+      if (result.status === "success") setLogin("");
       return result;
     } finally {
       setIsAdding(false);

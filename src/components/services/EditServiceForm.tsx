@@ -6,8 +6,9 @@ import EditServiceFields, { type ServiceEdit } from "~/components/services/EditS
 import RecreateSubmit, { getRecreateHelpKey } from "~/components/services/RecreateSubmit";
 import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type ServiceEditAction = (initialState: unknown, formData: FormData) => Promise<Record<string, string>>;
+export type ServiceEditAction = FormAction;
 
 export type EditServiceFormProps = {
   action: ServiceEditAction,
@@ -44,18 +45,17 @@ const EditServiceForm = ({ action, edit, onClose }: EditServiceFormProps) => {
     return t("help.restart");
   };
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     setIsSaving(true);
     try {
       const result = await action(state, formData);
-      if (Object.keys(result).length === 0) onClose();
+      if (result.status === "success") onClose();
       return result;
     } finally {
       setIsSaving(false);
     }
   };
 
-  // Validation errors are in upper case
   const messages = {
     update_failed: t("messages.update_failed"),
     recreate_failed: t("messages.recreate_failed"),
@@ -63,12 +63,12 @@ const EditServiceForm = ({ action, edit, onClose }: EditServiceFormProps) => {
     service_busy: t("messages.service_busy"),
     secret_value_required: t("messages.secret_value_required"),
     inherited_variable_name: t("messages.inherited_variable_name"),
-    TOO_SMALL: t("messages.field_required"),
-    INVALID_PORTS: t("messages.invalid_ports"),
-    INVALID_ENVIRONMENT_VARIABLES: t("messages.invalid_environment_variables"),
-    INVALID_VOLUMES: t("messages.invalid_volumes"),
-    VOLUME_NAME_REQUIRED: t("messages.volume_name_required"),
-    INVALID_VOLUME_NAME: t("messages.invalid_volume_name"),
+    too_small: t("messages.field_required"),
+    invalid_ports: t("messages.invalid_ports"),
+    invalid_environment_variables: t("messages.invalid_environment_variables"),
+    invalid_volumes: t("messages.invalid_volumes"),
+    volume_name_required: t("messages.volume_name_required"),
+    invalid_volume_name: t("messages.invalid_volume_name"),
   };
 
   return (

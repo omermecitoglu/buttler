@@ -5,7 +5,7 @@ import { faGithub } from "@fortawesome/free-brands-svg-icons/faGithub";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons/faArrowLeft";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import DockerHubSourcePicker from "~/components/services/DockerHubSourcePicker";
@@ -34,9 +34,10 @@ import { generatePassword, getImagePreset } from "~/core/image-presets";
 import type { SharedVariableSource } from "~/core/shared-variables";
 import type { LinkOption, VolumeOptions } from "~/data/services";
 import { Link } from "~/i18n/navigation";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type NewServiceFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type NewServiceFormProps<Data> = {
+  action: FormAction<Data>,
   volumeOptions: VolumeOptions,
   linkOptions: LinkOption[],
 };
@@ -56,7 +57,7 @@ function getFreeName(name: string, taken: string[]) {
 /** The container name has the ID of the service, which isn't known yet */
 const previewHost = "buttler-service-…";
 
-const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormProps) => {
+const NewServiceForm = <Data,>({ action, volumeOptions, linkOptions }: NewServiceFormProps<Data>) => {
   const t = useTranslations("NewServicePage");
   const labels = useServiceFormLabels();
 
@@ -178,22 +179,21 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
     }) : [],
   }));
 
-  // Validation errors are in upper case
   const messages = {
     create_failed: t("messages.create_failed"),
-    SERVICE_NAME_REQUIRED: t("messages.service_name_required"),
-    REPOSITORY_REQUIRED: t("messages.repository_required"),
-    BRANCH_REQUIRED: t("messages.branch_required"),
-    INVALID_PORTS: t("messages.invalid_ports"),
-    INVALID_ENVIRONMENT_VARIABLES: t("messages.invalid_environment_variables"),
-    INVALID_VOLUMES: t("messages.invalid_volumes"),
-    VOLUME_NAME_REQUIRED: t("messages.volume_name_required"),
-    INVALID_VOLUME_NAME: t("messages.invalid_volume_name"),
-    INTERNET_ACCESS_REQUIRED: t("messages.internet_access_required"),
-    INVALID_SHARED_VARIABLES: t("messages.invalid_shared_variables"),
-    DUPLICATE_SHARED_VARIABLES: t("messages.duplicate_shared_variables"),
-    INVALID_LINKS: t("messages.invalid_links"),
-    DUPLICATE_LINKS: t("messages.duplicate_links"),
+    service_name_required: t("messages.service_name_required"),
+    repository_required: t("messages.repository_required"),
+    branch_required: t("messages.branch_required"),
+    invalid_ports: t("messages.invalid_ports"),
+    invalid_environment_variables: t("messages.invalid_environment_variables"),
+    invalid_volumes: t("messages.invalid_volumes"),
+    volume_name_required: t("messages.volume_name_required"),
+    invalid_volume_name: t("messages.invalid_volume_name"),
+    internet_access_required: t("messages.internet_access_required"),
+    invalid_shared_variables: t("messages.invalid_shared_variables"),
+    duplicate_shared_variables: t("messages.duplicate_shared_variables"),
+    invalid_links: t("messages.invalid_links"),
+    duplicate_links: t("messages.duplicate_links"),
     link_failed: t("messages.link_failed"),
     duplicate_inherited_names: t("messages.duplicate_inherited_names"),
   };

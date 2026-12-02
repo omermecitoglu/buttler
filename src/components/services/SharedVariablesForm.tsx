@@ -6,9 +6,10 @@ import RecreateSubmit from "~/components/services/RecreateSubmit";
 import SharedVariablesRepeater, { type SharedVariableItem } from "~/components/services/SharedVariablesRepeater";
 import Form from "~/components/ui/form";
 import type { SharedVariableSource } from "~/core/shared-variables";
+import type { FormAction } from "@omer-x/next-form-actions";
 
 export type SharedVariablesFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+  action: FormAction<"saved" | "recreated">,
   variables: { id: string, key: string, template: string }[],
   /** The service itself, secrets have no value */
   source: SharedVariableSource,
@@ -27,7 +28,7 @@ const SharedVariablesForm = ({ action, variables, source, canRecreate }: SharedV
   const [recreate, setRecreate] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     setIsSaving(true);
     try {
       return await action(state, formData);
@@ -42,11 +43,11 @@ const SharedVariablesForm = ({ action, variables, source, canRecreate }: SharedV
     save_failed: t("messages.save_failed"),
     recreate_failed: t("messages.recreate_failed"),
     duplicate_keys: t("messages.duplicate_keys"),
-    INVALID_SHARED_VARIABLES: t("messages.invalid_shared_variables"),
+    invalid_shared_variables: t("messages.invalid_shared_variables"),
   };
 
   return (
-    <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-4">
+    <Form action={handleAction} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
       <input
         type="hidden"
         name="variables"
