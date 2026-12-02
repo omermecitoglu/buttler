@@ -1,4 +1,4 @@
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import type { ComponentProps } from "react";
 
 export type SelectProps = ComponentProps<"select">;

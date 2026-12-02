@@ -2,7 +2,7 @@ import { faDocker } from "@fortawesome/free-brands-svg-icons/faDocker";
 import { faGithub } from "@fortawesome/free-brands-svg-icons/faGithub";
 import { faServer } from "@fortawesome/free-solid-svg-icons/faServer";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 
 export type ServiceTypeBadgeProps = {
   type: "github" | "dockerhub" | "system",

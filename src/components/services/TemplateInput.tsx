@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { type KeyboardEvent, useRef, useState } from "react";
 import Input from "~/components/ui/input";
 

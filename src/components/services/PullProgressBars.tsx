@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { useFormatter } from "next-intl";
 import type { ByteProgress } from "~/core/docker/pull-progress";
 import usePullProgress from "./usePullProgress";

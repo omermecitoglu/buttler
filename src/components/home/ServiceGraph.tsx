@@ -1,7 +1,7 @@
 "use client";
 import { faGlobe } from "@fortawesome/free-solid-svg-icons/faGlobe";
 import { faPrint } from "@fortawesome/free-solid-svg-icons/faPrint";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { type PointerEvent, useMemo, useRef, useState } from "react";
 import type { DeviceKind } from "~/core/devices";
 import type { GraphNode, ServiceGraph as ServiceGraphData } from "~/core/service-graph";

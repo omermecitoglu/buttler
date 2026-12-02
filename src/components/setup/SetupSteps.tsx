@@ -1,4 +1,4 @@
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import type { SetupProgress } from "~/core/setup-progress";
 

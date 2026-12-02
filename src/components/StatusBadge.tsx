@@ -1,7 +1,7 @@
 import { faRotate } from "@fortawesome/free-solid-svg-icons/faRotate";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import type { ContainerRuntimeStatus } from "~/core/docker/status";
 
 export type StatusBadgeProps = {
