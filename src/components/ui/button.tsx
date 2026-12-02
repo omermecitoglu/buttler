@@ -1,5 +1,7 @@
+import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { BaseButton } from "@omer-x/tailwind-ui-kit/button";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 import type { ComponentProps } from "react";
 
 type BaseButtonProps = ComponentProps<typeof BaseButton>;
@@ -49,6 +51,7 @@ const Button = ({
   ...props
 }: ButtonProps) => (
   <BaseButton
+    spinner={<FontAwesomeIcon icon={faSpinner} spinPulse />}
     className={cn(variantClasses[variant], className)}
     {...props}
   />

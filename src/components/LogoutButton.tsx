@@ -18,7 +18,8 @@ const LogoutButton = () => {
         size="sm"
         aria-label={t("logout")}
         title={t("logout")}
-        className="size-10 justify-center p-0 text-slate-400 hover:bg-slate-800/60 hover:text-rose-400"
+        iconOnly
+        className="size-10 text-slate-400 hover:bg-slate-800/60 hover:text-rose-400"
       >
         <FontAwesomeIcon icon={faRightFromBracket} className="size-4" />
       </Button>
