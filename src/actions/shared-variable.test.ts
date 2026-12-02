@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failure, idle, success } from "~/utils/formResults";
 import { saveSharedVariablesAction, updateLinksInheritanceAction } from "./shared-variable";
 
 const mocks = vi.hoisted(() => ({
@@ -44,14 +45,14 @@ function save(variables: unknown[], recreate = false) {
   const formData = new FormData();
   formData.set("variables", JSON.stringify(variables));
   if (recreate) formData.set("recreate", "on");
-  return saveSharedVariablesAction("db", {}, formData);
+  return saveSharedVariablesAction("db", idle, formData);
 }
 
 function inherit(serviceId: string, options: { inherits?: boolean, names?: unknown[], recreate?: boolean }) {
   const formData = new FormData();
   formData.set("links", JSON.stringify([{ linkId: "l1", inherits: !!options.inherits, names: options.names ?? [] }]));
   if (options.recreate) formData.set("recreate", "on");
-  return updateLinksInheritanceAction(serviceId, {}, formData);
+  return updateLinksInheritanceAction(serviceId, idle, formData);
 }
 
 describe("shared variable actions", () => {
@@ -68,7 +69,7 @@ describe("shared variable actions", () => {
 
   it("should save the shared variables of a service", async () => {
     const variables = [{ id: "v1", key: "POSTGRES_HOST", template: "{host}" }, { key: "POSTGRES_PORT", template: "5432" }];
-    expect(await save(variables)).toEqual({ "[success]": "saved" });
+    expect(await save(variables)).toEqual(success("saved"));
     expect(mocks.saveSharedVariables).toHaveBeenCalledWith({}, "db", variables);
     expect(mocks.updateTag).toHaveBeenCalledWith("getSharedVariablesOfService(db)");
     expect(mocks.updateTag).toHaveBeenCalledWith("getInheritedVariablesOfService(...)");
@@ -82,23 +83,23 @@ describe("shared variable actions", () => {
   });
 
   it("should not save duplicate keys or system services", async () => {
-    expect(await save([{ key: "A", template: "" }, { key: "A", template: "" }])).toEqual({ "[error]": "duplicate_keys" });
+    expect(await save([{ key: "A", template: "" }, { key: "A", template: "" }])).toEqual(failure("duplicate_keys"));
     mocks.getService.mockResolvedValue({ id: "db", type: "system" });
-    expect(await save([])).toEqual({ "[error]": "save_failed" });
+    expect(await save([])).toEqual(failure("save_failed"));
     expect(mocks.saveSharedVariables).not.toHaveBeenCalled();
   });
 
   it("should only recreate the services that inherit the variables", async () => {
-    expect(await save([], true)).toEqual({ "[success]": "recreated" });
+    expect(await save([], true)).toEqual(success("recreated"));
     expect(mocks.recreateRunningServices).toHaveBeenCalledWith(["app"]);
     expect(mocks.refresh).toHaveBeenCalled();
     mocks.recreateRunningServices.mockResolvedValue(["app"]);
-    expect(await save([], true)).toEqual({ "[error]": "recreate_failed" });
+    expect(await save([], true)).toEqual(failure("recreate_failed"));
   });
 
   it("should let a side of a link inherit and rename variables", async () => {
     const names = [{ sharedVariableId: "v1", name: "DB_HOST" }];
-    expect(await inherit("app", { inherits: true, names, recreate: true })).toEqual({ "[success]": "recreated" });
+    expect(await inherit("app", { inherits: true, names, recreate: true })).toEqual(success("recreated"));
     expect(mocks.updateLinksInheritance).toHaveBeenCalledWith({}, "app", [{ linkId: "l1", inherits: true, names }]);
     expect(mocks.getSharedVariables).toHaveBeenCalledWith({}, "db");
     expect(mocks.updateTag).toHaveBeenCalledWith("getLinksOfService(db)");
@@ -110,12 +111,12 @@ describe("shared variable actions", () => {
       { linkId: "l1", name: "POSTGRES_HOST" },
       { linkId: "l2", name: "DB_HOST" },
     ]);
-    expect(await inherit("app", { inherits: true })).toEqual({ "[success]": "saved" });
+    expect(await inherit("app", { inherits: true })).toEqual(success("saved"));
     const names = [{ sharedVariableId: "v1", name: "DB_HOST" }];
-    expect(await inherit("app", { inherits: true, names })).toEqual({ "[error]": "duplicate_names" });
+    expect(await inherit("app", { inherits: true, names })).toEqual(failure("duplicate_names"));
     expect(mocks.updateLinksInheritance).toHaveBeenCalledTimes(1);
     // Nothing is inherited, so nothing can collide
-    expect(await inherit("app", { names })).toEqual({ "[success]": "saved" });
+    expect(await inherit("app", { names })).toEqual(success("saved"));
   });
 
   it("should save several links at once and recreate the container once", async () => {
@@ -131,13 +132,13 @@ describe("shared variable actions", () => {
         { linkId: "l2", inherits: true, names },
       ]));
       formData.set("recreate", "on");
-      return updateLinksInheritanceAction("app", {}, formData);
+      return updateLinksInheritanceAction("app", idle, formData);
     }
     // Both links would bring a HOST, although neither is saved yet
-    expect(await saveLinks([])).toEqual({ "[error]": "duplicate_names" });
+    expect(await saveLinks([])).toEqual(failure("duplicate_names"));
     expect(mocks.updateLinksInheritance).not.toHaveBeenCalled();
 
-    expect(await saveLinks([{ sharedVariableId: "cache-host", name: "CACHE_HOST" }])).toEqual({ "[success]": "recreated" });
+    expect(await saveLinks([{ sharedVariableId: "cache-host", name: "CACHE_HOST" }])).toEqual(success("recreated"));
     expect(mocks.getSharedVariables).toHaveBeenCalledWith({}, "cache");
     expect(mocks.updateTag).toHaveBeenCalledWith("getSharedVariableNamesOfLink(l2)");
     expect(mocks.recreateRunningServices).toHaveBeenCalledTimes(1);
@@ -146,7 +147,7 @@ describe("shared variable actions", () => {
 
   it("should not change a link of another service", async () => {
     mocks.getServiceLinks.mockResolvedValue([]);
-    expect(await inherit("other", { inherits: true })).toEqual({ "[error]": "update_failed" });
+    expect(await inherit("other", { inherits: true })).toEqual(failure("update_failed"));
     expect(mocks.updateLinksInheritance).not.toHaveBeenCalled();
   });
 
@@ -154,7 +155,7 @@ describe("shared variable actions", () => {
     mocks.getService.mockImplementation((_db: unknown, id: string) => {
       return Promise.resolve({ id, type: id === "app" ? "dockerhub" : "system" });
     });
-    expect(await inherit("app", { inherits: true })).toEqual({ "[error]": "update_failed" });
+    expect(await inherit("app", { inherits: true })).toEqual(failure("update_failed"));
     expect(mocks.updateLinksInheritance).not.toHaveBeenCalled();
   });
 });

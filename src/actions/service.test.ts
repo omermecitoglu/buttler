@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MissingSecretValueError } from "~/operations/updateService";
+import { failure, idle, success } from "~/utils/formResults";
 import {
   createServiceAction,
   deleteServiceAction,
@@ -332,7 +333,7 @@ describe("service lifecycle server actions", () => {
       formData.set("sharedVariables", JSON.stringify([{ key: "API_URL", template: "http://{host}:3000" }]));
       formData.set("internetAccess", "yes");
 
-      await createServiceAction("en", {}, formData);
+      await createServiceAction("en", idle, formData);
 
       const environmentVariables = [
         { key: "NODE_ENV", value: "production", scope: "runtime", isSecret: false },
@@ -373,7 +374,7 @@ describe("service lifecycle server actions", () => {
         { key: "PASSWORD", value: "p", scope: "build", isSecret: true },
       ]));
 
-      await createServiceAction("en", {}, formData);
+      await createServiceAction("en", idle, formData);
 
       expect(mockCreateService).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
         environmentVariables: [{ key: "PASSWORD", value: "p", scope: "runtime", isSecret: true }],
@@ -405,7 +406,7 @@ describe("service lifecycle server actions", () => {
         mockCreateService.mockReturnValue({ id: "srv-new", type: "github" });
         const links = [{ serviceId: "srv-db", inherits: true, names: [{ sharedVariableId: "srv-db-host", name: "PGHOST" }] }];
 
-        await createServiceAction("en", {}, createLinksFormData(links));
+        await createServiceAction("en", idle, createLinksFormData(links));
 
         expect(mockCreateService).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ links }));
         expect(mockCreateService).toHaveBeenCalledBefore(mockStartBuilding);
@@ -413,36 +414,36 @@ describe("service lifecycle server actions", () => {
       });
 
       it("rejects a link to a system service", async () => {
-        const res = await createServiceAction("en", {}, createLinksFormData([
+        const res = await createServiceAction("en", idle, createLinksFormData([
           { serviceId: "srv-proxy", inherits: false, names: [] },
         ]));
 
-        expect(res).toEqual({ "[error]": "link_failed" });
+        expect(res).toEqual(failure("link_failed"));
         expect(mockCreateService).not.toHaveBeenCalled();
       });
 
       it("rejects renaming a variable that the linked service doesn't share", async () => {
-        const res = await createServiceAction("en", {}, createLinksFormData([
+        const res = await createServiceAction("en", idle, createLinksFormData([
           { serviceId: "srv-db", inherits: true, names: [{ sharedVariableId: "srv-other-host", name: "PGHOST" }] },
         ]));
 
-        expect(res).toEqual({ "[error]": "link_failed" });
+        expect(res).toEqual(failure("link_failed"));
         expect(mockCreateService).not.toHaveBeenCalled();
       });
 
       it("rejects inheriting the same name twice", async () => {
-        const res = await createServiceAction("en", {}, createLinksFormData([
+        const res = await createServiceAction("en", idle, createLinksFormData([
           { serviceId: "srv-db", inherits: true, names: [] },
           { serviceId: "srv-cache", inherits: true, names: [] },
         ]));
 
-        expect(res).toEqual({ "[error]": "duplicate_inherited_names" });
+        expect(res).toEqual(failure("duplicate_inherited_names"));
         expect(mockCreateService).not.toHaveBeenCalled();
       });
 
       it("allows the same name when only one of them is inherited", async () => {
         mockCreateService.mockReturnValue({ id: "srv-new", type: "github" });
-        await createServiceAction("en", {}, createLinksFormData([
+        await createServiceAction("en", idle, createLinksFormData([
           { serviceId: "srv-db", inherits: true, names: [] },
           { serviceId: "srv-cache", inherits: false, names: [] },
         ]));
@@ -451,12 +452,12 @@ describe("service lifecycle server actions", () => {
       });
 
       it("rejects linking a service twice", async () => {
-        const errors = await createServiceAction("en", {}, createLinksFormData([
+        const errors = await createServiceAction("en", idle, createLinksFormData([
           { serviceId: "srv-db", inherits: true, names: [] },
           { serviceId: "srv-db", inherits: false, names: [] },
         ]));
 
-        expect(errors).toMatchObject({ links: "DUPLICATE_LINKS" });
+        expect(errors).toMatchObject({ status: "failure", fieldErrors: { links: [{ code: "duplicate_links" }] } });
         expect(mockCreateService).not.toHaveBeenCalled();
       });
     });
@@ -473,9 +474,12 @@ describe("service lifecycle server actions", () => {
         { key: "DATABASE_URL", template: "b" },
       ]));
 
-      const errors = await createServiceAction("en", {}, formData);
+      const errors = await createServiceAction("en", idle, formData);
 
-      expect(errors).toMatchObject({ sharedVariables: "DUPLICATE_SHARED_VARIABLES" });
+      expect(errors).toMatchObject({
+        status: "failure",
+        fieldErrors: { sharedVariables: [{ code: "duplicate_shared_variables" }] },
+      });
       expect(mockCreateService).not.toHaveBeenCalled();
     });
 
@@ -486,15 +490,15 @@ describe("service lifecycle server actions", () => {
       formData.set("repository", " ");
       formData.set("branch", "");
 
-      const errors = await createServiceAction("en", {}, formData);
+      const errors = await createServiceAction("en", idle, formData);
 
       // The form maps these codes to the messages of each field
-      expect(errors).toEqual({
-        name: "SERVICE_NAME_REQUIRED",
-        repository: "REPOSITORY_REQUIRED",
-        branch: "BRANCH_REQUIRED",
-        internetAccess: "INTERNET_ACCESS_REQUIRED",
-      });
+      expect(errors).toEqual({ status: "failure", fieldErrors: {
+        name: [{ code: "service_name_required" }],
+        repository: [{ code: "repository_required" }],
+        branch: [{ code: "branch_required" }],
+        internetAccess: [{ code: "internet_access_required" }],
+      } });
       expect(mockCreateService).not.toHaveBeenCalled();
     });
 
@@ -507,9 +511,9 @@ describe("service lifecycle server actions", () => {
       formData.set("internetAccess", "yes");
       formData.set("volumes", JSON.stringify([{ name: " ", containerPath: "/sessions" }]));
 
-      const errors = await createServiceAction("en", {}, formData);
+      const errors = await createServiceAction("en", idle, formData);
 
-      expect(errors).toEqual({ volumes: "VOLUME_NAME_REQUIRED" });
+      expect(errors).toEqual({ status: "failure", fieldErrors: { volumes: [{ code: "volume_name_required" }] } });
       expect(mockCreateService).not.toHaveBeenCalled();
     });
 
@@ -522,9 +526,9 @@ describe("service lifecycle server actions", () => {
       formData.set("internetAccess", "yes");
       formData.set("volumes", JSON.stringify([{ name: "Waha Sessions", containerPath: "/sessions" }]));
 
-      const errors = await createServiceAction("en", {}, formData);
+      const errors = await createServiceAction("en", idle, formData);
 
-      expect(errors).toEqual({ volumes: "INVALID_VOLUME_NAME" });
+      expect(errors).toEqual({ status: "failure", fieldErrors: { volumes: [{ code: "invalid_volume_name" }] } });
       expect(mockCreateService).not.toHaveBeenCalled();
     });
 
@@ -538,7 +542,7 @@ describe("service lifecycle server actions", () => {
       formData.set("internetAccess", "yes");
       formData.set("volumes", JSON.stringify([{ name: "/srv/waha sessions", containerPath: "/sessions" }]));
 
-      await createServiceAction("en", {}, formData);
+      await createServiceAction("en", idle, formData);
 
       expect(mockCreateService).toHaveBeenCalled();
     });
@@ -550,9 +554,9 @@ describe("service lifecycle server actions", () => {
       formData.set("repository", "redis");
       formData.set("branch", "latest");
 
-      const errors = await createServiceAction("en", {}, formData);
+      const errors = await createServiceAction("en", idle, formData);
 
-      expect(errors).toEqual({ internetAccess: "INTERNET_ACCESS_REQUIRED" });
+      expect(errors).toEqual({ status: "failure", fieldErrors: { internetAccess: [{ code: "internet_access_required" }] } });
       expect(mockCreateService).not.toHaveBeenCalled();
     });
 
@@ -565,7 +569,7 @@ describe("service lifecycle server actions", () => {
       formData.set("branch", "latest");
       formData.set("internetAccess", "no");
 
-      await createServiceAction("en", {}, formData);
+      await createServiceAction("en", idle, formData);
 
       expect(mockCreateService).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ internetAccess: false }));
     });
@@ -581,8 +585,8 @@ describe("service lifecycle server actions", () => {
       formData.set("branch", "alpine");
       formData.set("internetAccess", "yes");
 
-      const res = await createServiceAction("en", {}, formData);
-      expect(res).toEqual({ "[error]": "create_failed" });
+      const res = await createServiceAction("en", idle, formData);
+      expect(res).toEqual(failure("create_failed"));
     });
   });
 });
@@ -606,7 +610,7 @@ describe("updateServiceAction", () => {
 
   it("saves the service and updates its caches", async () => {
     mockGetService.mockResolvedValue({ id: "srv", type: "dockerhub", environmentVariables: [] });
-    expect(await updateServiceAction("srv", {}, createFormData())).toEqual({});
+    expect(await updateServiceAction("srv", idle, createFormData())).toEqual(success());
     expect(mockUpdateService).toHaveBeenCalledWith({}, "srv", {
       name: "app",
       repository: "redis",
@@ -622,18 +626,18 @@ describe("updateServiceAction", () => {
   it("rejects a new variable with the name of an inherited one", async () => {
     mockGetInheritedVariables.mockResolvedValue([{ name: "TOKEN" }]);
     mockGetService.mockResolvedValue({ id: "srv", type: "dockerhub", environmentVariables: [] });
-    expect(await updateServiceAction("srv", {}, createFormData())).toEqual({ "[error]": "inherited_variable_name" });
+    expect(await updateServiceAction("srv", idle, createFormData())).toEqual(failure("inherited_variable_name"));
     expect(mockUpdateService).not.toHaveBeenCalled();
     // A variable that was saved before is kept
     mockGetService.mockResolvedValue({ id: "srv", type: "dockerhub", environmentVariables: [{ key: "TOKEN" }] });
-    expect(await updateServiceAction("srv", {}, createFormData())).toEqual({});
+    expect(await updateServiceAction("srv", idle, createFormData())).toEqual(success());
   });
 
   it("leaves the parts that are not submitted untouched", async () => {
     mockGetService.mockResolvedValue({ id: "srv", type: "github" });
     const formData = new FormData();
     formData.append("ports", "[]");
-    expect(await updateServiceAction("srv", {}, formData)).toEqual({});
+    expect(await updateServiceAction("srv", idle, formData)).toEqual(success());
     const [, , changes] = mockUpdateService.mock.calls[0] as [unknown, unknown, Record<string, unknown>];
     expect(Object.entries(changes).filter(([, value]) => value !== undefined)).toEqual([["ports", []]]);
   });
@@ -655,21 +659,21 @@ describe("updateServiceAction", () => {
     });
 
     it("recreates the container after the changes are saved", async () => {
-      expect(await updateServiceAction("srv", {}, createPortsFormData())).toEqual({});
+      expect(await updateServiceAction("srv", idle, createPortsFormData())).toEqual(success());
       expect(mockRestartServiceContainer).toHaveBeenCalledWith(service);
       expect(mockRestartServiceContainer).toHaveBeenCalledAfter(mockUpdateService);
       expect(mockRefresh).toHaveBeenCalled();
     });
 
     it("doesn't pass the choice on as a change", async () => {
-      await updateServiceAction("srv", {}, createPortsFormData());
+      await updateServiceAction("srv", idle, createPortsFormData());
       const [, , changes] = mockUpdateService.mock.calls[0] as [unknown, unknown, Record<string, unknown>];
       expect(changes).not.toHaveProperty("recreate");
     });
 
     it("changes nothing while the service is being pulled", async () => {
       mockGetServiceRuntimeState.mockResolvedValue({ status: "pulling" });
-      expect(await updateServiceAction("srv", {}, createPortsFormData())).toEqual({ "[error]": "service_busy" });
+      expect(await updateServiceAction("srv", idle, createPortsFormData())).toEqual(failure("service_busy"));
       expect(mockUpdateService).not.toHaveBeenCalled();
       expect(mockRestartServiceContainer).not.toHaveBeenCalled();
     });
@@ -681,19 +685,19 @@ describe("updateServiceAction", () => {
       const formData = new FormData();
       formData.append("environmentVariables", JSON.stringify([{ key: "A", value: "1" }]));
       formData.append("recreateLinked", "on");
-      expect(await updateServiceAction("srv", {}, formData)).toEqual({});
+      expect(await updateServiceAction("srv", idle, formData)).toEqual(success());
       expect(mockGetInheritingServiceIds).toHaveBeenCalledWith({}, "srv");
       expect(mockRestartServiceContainer).toHaveBeenCalledTimes(1);
 
       vi.spyOn(console, "error").mockImplementation(() => undefined);
       mockRestartServiceContainer.mockRejectedValue(new Error("no docker"));
-      expect(await updateServiceAction("srv", {}, formData)).toEqual({ "[error]": "linked_recreate_failed" });
+      expect(await updateServiceAction("srv", idle, formData)).toEqual(failure("linked_recreate_failed"));
     });
 
     it("keeps the saved changes when the container can't be recreated", async () => {
       vi.spyOn(console, "error").mockImplementation(() => undefined);
       mockRestartServiceContainer.mockRejectedValue(new Error("no docker"));
-      expect(await updateServiceAction("srv", {}, createPortsFormData())).toEqual({ "[error]": "recreate_failed" });
+      expect(await updateServiceAction("srv", idle, createPortsFormData())).toEqual(failure("recreate_failed"));
       expect(mockUpdateService).toHaveBeenCalled();
     });
   });
@@ -702,7 +706,7 @@ describe("updateServiceAction", () => {
     mockGetService.mockResolvedValue({ id: "srv", type: "dockerhub" });
     const formData = new FormData();
     formData.append("volumes", JSON.stringify([{ name: "Waha Sessions", containerPath: "/sessions" }]));
-    expect(await updateServiceAction("srv", {}, formData)).toHaveProperty("volumes");
+    expect(await updateServiceAction("srv", idle, formData)).toHaveProperty("fieldErrors.volumes");
     expect(mockUpdateService).not.toHaveBeenCalled();
   });
 
@@ -711,13 +715,13 @@ describe("updateServiceAction", () => {
     mockUpdateService.mockImplementation(() => {
       throw new MissingSecretValueError("TOKEN");
     });
-    expect(await updateServiceAction("srv", {}, createFormData())).toEqual({ "[error]": "secret_value_required" });
+    expect(await updateServiceAction("srv", idle, createFormData())).toEqual(failure("secret_value_required"));
     expect(mockUpdateTag).not.toHaveBeenCalled();
   });
 
   it.each([null, { id: "srv", type: "system" }])("rejects services that cannot be edited", async service => {
     mockGetService.mockResolvedValue(service);
-    expect(await updateServiceAction("srv", {}, createFormData())).toEqual({ "[error]": "update_failed" });
+    expect(await updateServiceAction("srv", idle, createFormData())).toEqual(failure("update_failed"));
     expect(mockUpdateService).not.toHaveBeenCalled();
   });
 });
@@ -740,7 +744,7 @@ describe("deleteServiceAction", () => {
   function submit(volumes?: string[]) {
     const formData = new FormData();
     if (volumes) formData.append("volumes", JSON.stringify(volumes));
-    return deleteServiceAction("srv", "en", {}, formData);
+    return deleteServiceAction("srv", "en", idle, formData);
   }
 
   it("deletes the service with its container and images, but keeps its volumes", async () => {
@@ -761,7 +765,7 @@ describe("deleteServiceAction", () => {
     mockGetServiceRuntimeState.mockResolvedValue({ status: "running" });
     const formData = new FormData();
     formData.append("recreate", "on");
-    await deleteServiceAction("srv", "en", {}, formData);
+    await deleteServiceAction("srv", "en", idle, formData);
     expect(mockGetInheritingServiceIds).toHaveBeenCalledBefore(mockDeleteService);
     expect(mockRestartServiceContainer).toHaveBeenCalledWith({ id: "app" });
     expect(mockRestartServiceContainer).toHaveBeenCalledAfter(mockDeleteService);
@@ -784,13 +788,13 @@ describe("deleteServiceAction", () => {
 
   it("keeps the service if its link networks can't be removed", async () => {
     mockRemoveLinkNetworks.mockRejectedValue(new Error("no docker"));
-    expect(await submit()).toEqual({ "[error]": "delete_failed" });
+    expect(await submit()).toEqual(failure("delete_failed"));
     expect(mockDeleteService).not.toHaveBeenCalled();
   });
 
   it("keeps the service if Nginx can't be reloaded without its domains", async () => {
     mockDeleteFromReverseProxy.mockRejectedValue(new Error("broken"));
-    expect(await submit()).toEqual({ "[error]": "delete_failed" });
+    expect(await submit()).toEqual(failure("delete_failed"));
     expect(mockDeleteFromReverseProxy).toHaveBeenCalledWith("srv", expect.any(Function));
     expect(mockDeleteService).not.toHaveBeenCalled();
   });
@@ -839,7 +843,10 @@ describe("deleteServiceAction", () => {
   it("rejects invalid volumes before anything is deleted", async () => {
     const formData = new FormData();
     formData.append("volumes", "data");
-    expect(await deleteServiceAction("srv", "en", {}, formData)).toEqual({ volumes: "INVALID_VOLUMES" });
+    expect(await deleteServiceAction("srv", "en", idle, formData)).toEqual({
+      status: "failure",
+      fieldErrors: { volumes: [{ code: "invalid_volumes" }] },
+    });
     expect(mockRemoveServiceContainers).not.toHaveBeenCalled();
   });
 
@@ -858,14 +865,14 @@ describe("deleteServiceAction", () => {
 
   it.each([null, { id: "srv", type: "system", volumes: [] }])("rejects services that cannot be deleted", async service => {
     mockGetService.mockResolvedValue(service);
-    expect(await submit()).toEqual({ "[error]": "delete_failed" });
+    expect(await submit()).toEqual(failure("delete_failed"));
     expect(mockRemoveServiceContainers).not.toHaveBeenCalled();
     expect(mockDeleteService).not.toHaveBeenCalled();
   });
 
   it.each(["building", "pulling"])("rejects services that are %s", async status => {
     mockGetServiceRuntimeState.mockResolvedValue({ status });
-    expect(await submit()).toEqual({ "[error]": "service_busy" });
+    expect(await submit()).toEqual(failure("service_busy"));
     expect(mockRemoveServiceContainers).not.toHaveBeenCalled();
   });
 
@@ -876,7 +883,7 @@ describe("deleteServiceAction", () => {
     mockIsServiceDeleting,
   ])("rejects services that became busy while their state was read", async mock => {
     mock.mockReturnValue(true);
-    expect(await submit()).toEqual({ "[error]": "service_busy" });
+    expect(await submit()).toEqual(failure("service_busy"));
     expect(mockMarkServiceDeleting).not.toHaveBeenCalled();
     expect(mockRemoveServiceContainers).not.toHaveBeenCalled();
   });
@@ -890,7 +897,7 @@ describe("deleteServiceAction", () => {
 
   it("removes the mark if the deletion fails", async () => {
     mockRemoveVolumes.mockRejectedValue(new Error("boom"));
-    expect(await submit(["data"])).toEqual({ "[error]": "delete_failed" });
+    expect(await submit(["data"])).toEqual(failure("delete_failed"));
     expect(mockMarkServiceDeleting).toHaveBeenLastCalledWith("srv", false);
   });
 
@@ -900,7 +907,7 @@ describe("deleteServiceAction", () => {
     mockRemoveVolumes,
   ])("keeps the service if Docker fails", async mock => {
     mock.mockRejectedValue(new Error("boom"));
-    expect(await submit(["data"])).toEqual({ "[error]": "delete_failed" });
+    expect(await submit(["data"])).toEqual(failure("delete_failed"));
     expect(mockDeleteService).not.toHaveBeenCalled();
     expect(mockRedirect).not.toHaveBeenCalled();
   });
@@ -924,14 +931,14 @@ describe("updateInternetAccessAction", () => {
   }
 
   it("saves the choice without touching the container", async () => {
-    expect(await updateInternetAccessAction("srv", {}, createFormData("no"))).toEqual({ "[success]": "saved" });
+    expect(await updateInternetAccessAction("srv", idle, createFormData("no"))).toEqual(success("saved"));
     expect(mockUpdateService).toHaveBeenCalledWith({}, "srv", { internetAccess: false });
     expect(mockUpdateTag).toHaveBeenCalledWith("getSingleService(srv)");
     expect(mockRestartServiceContainer).not.toHaveBeenCalled();
   });
 
   it("recreates the container after the choice is saved", async () => {
-    expect(await updateInternetAccessAction("srv", {}, createFormData("yes", true))).toEqual({ "[success]": "recreated" });
+    expect(await updateInternetAccessAction("srv", idle, createFormData("yes", true))).toEqual(success("recreated"));
     expect(mockUpdateService).toHaveBeenCalledWith({}, "srv", { internetAccess: true });
     expect(mockRestartServiceContainer).toHaveBeenCalledWith(service);
     expect(mockRestartServiceContainer).toHaveBeenCalledAfter(mockUpdateService);
@@ -940,7 +947,7 @@ describe("updateInternetAccessAction", () => {
 
   it("changes nothing while the service is being built", async () => {
     mockGetServiceRuntimeState.mockResolvedValue({ status: "building" });
-    expect(await updateInternetAccessAction("srv", {}, createFormData("no", true))).toEqual({ "[error]": "service_busy" });
+    expect(await updateInternetAccessAction("srv", idle, createFormData("no", true))).toEqual(failure("service_busy"));
     expect(mockUpdateService).not.toHaveBeenCalled();
     expect(mockRestartServiceContainer).not.toHaveBeenCalled();
   });
@@ -948,19 +955,19 @@ describe("updateInternetAccessAction", () => {
   it("keeps the saved choice when the container can't be recreated", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     mockRestartServiceContainer.mockRejectedValue(new Error("no docker"));
-    expect(await updateInternetAccessAction("srv", {}, createFormData("no", true))).toEqual({ "[error]": "recreate_failed" });
+    expect(await updateInternetAccessAction("srv", idle, createFormData("no", true))).toEqual(failure("recreate_failed"));
     expect(mockUpdateService).toHaveBeenCalled();
   });
 
   it("requires a choice", async () => {
-    const errors = await updateInternetAccessAction("srv", {}, new FormData());
-    expect(errors).toHaveProperty("internetAccess");
+    const errors = await updateInternetAccessAction("srv", idle, new FormData());
+    expect(errors).toHaveProperty("fieldErrors.internetAccess");
     expect(mockUpdateService).not.toHaveBeenCalled();
   });
 
   it("refuses system services", async () => {
     mockGetService.mockResolvedValue({ id: "srv", type: "system" });
-    expect(await updateInternetAccessAction("srv", {}, createFormData("no"))).toEqual({ "[error]": "update_failed" });
+    expect(await updateInternetAccessAction("srv", idle, createFormData("no"))).toEqual(failure("update_failed"));
     expect(mockUpdateService).not.toHaveBeenCalled();
   });
 });
@@ -983,38 +990,38 @@ describe("updateDevicesAction", () => {
   }
 
   it("saves the device kinds without touching the container", async () => {
-    expect(await updateDevicesAction("srv", {}, createFormData('["usb-printer"]'))).toEqual({ "[success]": "saved" });
+    expect(await updateDevicesAction("srv", idle, createFormData('["usb-printer"]'))).toEqual(success("saved"));
     expect(mockUpdateService).toHaveBeenCalledWith({}, "srv", { devices: ["usb-printer"] });
     expect(mockUpdateTag).toHaveBeenCalledWith("getSingleService(srv)");
     expect(mockRestartServiceContainer).not.toHaveBeenCalled();
   });
 
   it("removes every device when none is chosen", async () => {
-    expect(await updateDevicesAction("srv", {}, createFormData("[]"))).toEqual({ "[success]": "saved" });
+    expect(await updateDevicesAction("srv", idle, createFormData("[]"))).toEqual(success("saved"));
     expect(mockUpdateService).toHaveBeenCalledWith({}, "srv", { devices: [] });
   });
 
   it("recreates the container after the devices are saved", async () => {
-    expect(await updateDevicesAction("srv", {}, createFormData('["usb-printer"]', true))).toEqual({ "[success]": "recreated" });
+    expect(await updateDevicesAction("srv", idle, createFormData('["usb-printer"]', true))).toEqual(success("recreated"));
     expect(mockRestartServiceContainer).toHaveBeenCalledWith(service);
     expect(mockRestartServiceContainer).toHaveBeenCalledAfter(mockUpdateService);
   });
 
   it("changes nothing while the service is being built", async () => {
     mockGetServiceRuntimeState.mockResolvedValue({ status: "building" });
-    expect(await updateDevicesAction("srv", {}, createFormData("[]", true))).toEqual({ "[error]": "service_busy" });
+    expect(await updateDevicesAction("srv", idle, createFormData("[]", true))).toEqual(failure("service_busy"));
     expect(mockUpdateService).not.toHaveBeenCalled();
   });
 
   it("refuses unknown device kinds", async () => {
-    const errors = await updateDevicesAction("srv", {}, createFormData('["camera"]'));
-    expect(errors).toHaveProperty("devices");
+    const errors = await updateDevicesAction("srv", idle, createFormData('["camera"]'));
+    expect(errors).toHaveProperty("fieldErrors.devices");
     expect(mockUpdateService).not.toHaveBeenCalled();
   });
 
   it("refuses system services", async () => {
     mockGetService.mockResolvedValue({ id: "srv", type: "system" });
-    expect(await updateDevicesAction("srv", {}, createFormData("[]"))).toEqual({ "[error]": "update_failed" });
+    expect(await updateDevicesAction("srv", idle, createFormData("[]"))).toEqual(failure("update_failed"));
     expect(mockUpdateService).not.toHaveBeenCalled();
   });
 });

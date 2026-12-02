@@ -34,7 +34,7 @@ export const setDashboardDomainAction = defineFormAction({
     subdomain: z.string().transform(normalizeHostname),
     zoneId: z.string(),
   }),
-  action: ({ subdomain, zoneId }) => async (): Promise<Record<string, string>> => {
+  action: ({ subdomain, zoneId }) => async () => {
     const zone = await findDomainZone(zoneId);
     if (!zone) return displayMessage("error", "zone_unavailable");
     const hostname = joinHostname(subdomain, zone.name);
@@ -52,14 +52,13 @@ export const setDashboardDomainAction = defineFormAction({
     // It's only public after it can be served
     await syncDomains();
     refresh();
-    return {};
   },
 });
 
 export const removeDashboardDomainAction = defineFormAction({
   middlewares: [adminMiddleware],
   schema: z.object({}),
-  action: () => async (): Promise<Record<string, string>> => {
+  action: () => async () => {
     const hostname = await deleteDashboardDomain(db);
     if (hostname === undefined) return displayMessage("error", "remove_failed");
     // It's not served anymore even if Cloudflare can't be reached, the rest is tried again later
@@ -74,6 +73,5 @@ export const removeDashboardDomainAction = defineFormAction({
       return displayMessage("error", "reload_failed");
     }
     refresh();
-    return {};
   },
 });

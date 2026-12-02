@@ -15,7 +15,7 @@ export const addUserAction = defineFormAction({
   schema: z.object({
     login: z.string().trim().transform(login => login.replace(/^@/, "")),
   }),
-  action: ({ login }) => async (): Promise<Record<string, string>> => {
+  action: ({ login }) => async () => {
     const { githubToken } = await getSession();
     let user: GitHubAccount | null;
     try {
@@ -26,16 +26,14 @@ export const addUserAction = defineFormAction({
     if (!user) return displayMessage("error", "unknown_user");
     if (!await createUser(db, user)) return displayMessage("error", "already_added");
     refresh();
-    return {};
   },
 });
 
 export const removeUserAction = defineFormAction({
   middlewares: [adminMiddleware],
   schema: z.object({}),
-  action: () => async (userId: UserDTO["id"]): Promise<Record<string, string>> => {
+  action: () => async (userId: UserDTO["id"]) => {
     if (!await deleteUser(db, userId)) return displayMessage("error", "remove_failed");
     refresh();
-    return {};
   },
 });

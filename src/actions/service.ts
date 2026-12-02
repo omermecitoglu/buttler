@@ -62,7 +62,7 @@ const environmentVariable = z.object({
   isSecret: z.boolean().default(false),
 });
 
-/** Only the messages of `refine` reach the form, `.min(1, "...")` gives `TOO_SMALL` */
+/** Only the messages of `refine` reach the form, `.min(1, "...")` gives `too_small` */
 function requiredString(message: string) {
   return z.string().trim().refine(value => value !== "", message);
 }
@@ -203,7 +203,7 @@ export const updateServiceAction = defineFormAction({
     // The shared variables of the service may be built from its variables
     recreateLinked: recreateField,
   }),
-  action: ({ recreate, recreateLinked, ...input }) => async (serviceId: string): Promise<Record<string, string>> => {
+  action: ({ recreate, recreateLinked, ...input }) => async (serviceId: string) => {
     const service = await getService(db, serviceId);
     if (!service || service.type === "system") return displayMessage("error", "update_failed");
     if (recreate && !await canRecreateContainer(service)) return displayMessage("error", "service_busy");
@@ -233,7 +233,6 @@ export const updateServiceAction = defineFormAction({
     if (recreateLinked && environmentVariables && !await recreateLinkedServices(serviceId)) {
       return displayMessage("error", "linked_recreate_failed");
     }
-    return {};
   },
 });
 
@@ -244,7 +243,7 @@ export const updateInternetAccessAction = defineFormAction({
     // Otherwise the change applies the next time the container is created
     recreate: recreateField,
   }),
-  action: input => async (serviceId: string): Promise<Record<string, string>> => {
+  action: input => async (serviceId: string) => {
     const service = await getService(db, serviceId);
     if (!service || service.type === "system") return displayMessage("error", "update_failed");
     if (input.recreate && !await canRecreateContainer(service)) return displayMessage("error", "service_busy");
@@ -256,9 +255,9 @@ export const updateInternetAccessAction = defineFormAction({
     updateTag("getAllServices()");
     updateTag("getServiceGraph()");
     updateTag(`getSingleService(${serviceId})`);
-    if (!input.recreate) return displayMessage("success", "saved");
+    if (!input.recreate) return "saved" as const;
     if (!await recreateContainer(serviceId)) return displayMessage("error", "recreate_failed");
-    return displayMessage("success", "recreated");
+    return "recreated" as const;
   },
 });
 
@@ -270,7 +269,7 @@ export const updateDevicesAction = defineFormAction({
     // Otherwise the change applies the next time the container is created
     recreate: recreateField,
   }),
-  action: input => async (serviceId: string): Promise<Record<string, string>> => {
+  action: input => async (serviceId: string) => {
     const service = await getService(db, serviceId);
     if (!service || service.type === "system") return displayMessage("error", "update_failed");
     if (input.recreate && !await canRecreateContainer(service)) return displayMessage("error", "service_busy");
@@ -282,9 +281,9 @@ export const updateDevicesAction = defineFormAction({
     updateTag("getAllServices()");
     updateTag("getServiceGraph()");
     updateTag(`getSingleService(${serviceId})`);
-    if (!input.recreate) return displayMessage("success", "saved");
+    if (!input.recreate) return "saved" as const;
     if (!await recreateContainer(serviceId)) return displayMessage("error", "recreate_failed");
-    return displayMessage("success", "recreated");
+    return "recreated" as const;
   },
 });
 
@@ -292,7 +291,7 @@ export const updateDevicesAction = defineFormAction({
 export const deployBuildAction = defineFormAction({
   middlewares: [userMiddleware],
   schema: z.object({}),
-  action: () => async (serviceId: string, imageId: string): Promise<Record<string, string>> => {
+  action: () => async (serviceId: string, imageId: string) => {
     const service = await getService(db, serviceId);
     if (!service || service.type !== "github") return displayMessage("error", "deploy_failed");
     if (!await canRecreateContainer(service)) return displayMessage("error", "service_busy");
@@ -305,7 +304,6 @@ export const deployBuildAction = defineFormAction({
     } finally {
       refresh();
     }
-    return {};
   },
 });
 
@@ -364,7 +362,7 @@ export const deleteServiceAction = defineFormAction({
     // The running services that inherit its variables keep them until they are recreated
     recreate: recreateField,
   }),
-  action: input => async (serviceId: string, locale: AppLocale): Promise<Record<string, string>> => {
+  action: input => async (serviceId: string, locale: AppLocale) => {
     const service = await getService(db, serviceId);
     if (!service || service.type === "system") return displayMessage("error", "delete_failed");
     const { status } = await getServiceRuntimeState(service);

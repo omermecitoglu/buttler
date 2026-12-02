@@ -17,7 +17,7 @@ const AUTHORIZATION_LIFETIME = 10 * 60 * 1000;
 export const connectCloudflareAction = defineFormAction({
   middlewares: [setupMiddleware],
   schema: z.object({}),
-  action: () => async (): Promise<Record<string, string>> => {
+  action: () => async () => {
     const { url, state, verifier } = createAuthorization();
     const session = await getSession();
     session.cloudflare = { state, verifier, expiresAt: Date.now() + AUTHORIZATION_LIFETIME };
@@ -31,7 +31,7 @@ export const setUpTunnelAction = defineFormAction({
   schema: z.object({
     accountId: z.string(),
   }),
-  action: ({ accountId }) => async (): Promise<Record<string, string>> => {
+  action: ({ accountId }) => async () => {
     try {
       const accounts = getAccounts(await getZones());
       if (!accounts.some(({ id }) => id === accountId)) throw new Error("The account was not chosen while connecting");
@@ -44,14 +44,13 @@ export const setUpTunnelAction = defineFormAction({
     await syncDomains({ verify: true });
     updateTag("getAllServices()");
     refresh();
-    return {};
   },
 });
 
 export const disconnectCloudflareAction = defineFormAction({
   middlewares: [adminMiddleware],
   schema: z.object({}),
-  action: () => async (): Promise<Record<string, string>> => {
+  action: () => async () => {
     try {
       // The tunnel can't be deleted without the connection
       await removeTunnel();
@@ -64,6 +63,5 @@ export const disconnectCloudflareAction = defineFormAction({
     updateTag("getAllServices()");
     updateTag("getSingleService(...)");
     refresh();
-    return {};
   },
 });

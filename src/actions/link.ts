@@ -33,7 +33,7 @@ export const addLinkAction = defineFormAction({
   schema: z.object({
     linkedServiceId: z.string().min(1),
   }),
-  action: ({ linkedServiceId }) => async (serviceId: ServiceDTO["id"]): Promise<Record<string, string>> => {
+  action: ({ linkedServiceId }) => async (serviceId: ServiceDTO["id"]) => {
     if (!await isLinkable(serviceId) || !await isLinkable(linkedServiceId)) {
       return displayMessage("error", "add_failed");
     }
@@ -54,7 +54,6 @@ export const addLinkAction = defineFormAction({
       return displayMessage("error", "connect_failed");
     }
     updateLinkTags(link);
-    return {};
   },
 });
 
@@ -67,7 +66,7 @@ export const removeLinkAction = defineFormAction({
   action: input => async (
     serviceId: ServiceDTO["id"],
     linkId: ServiceLinkDTO["id"],
-  ): Promise<Record<string, string>> => {
+  ) => {
     const existing = (await getServiceLinks(db, serviceId)).find(({ id }) => id === linkId);
     if (!existing || !await isLinkable(existing.serviceAId) || !await isLinkable(existing.serviceBId)) {
       return displayMessage("error", "remove_failed");
@@ -84,7 +83,7 @@ export const removeLinkAction = defineFormAction({
       return displayMessage("error", "disconnect_failed");
     }
     updateLinkTags(link);
-    if (!input.recreate) return {};
+    if (!input.recreate) return;
     const inheritors = [
       ...existing.serviceAInherits ? [existing.serviceAId] : [],
       ...existing.serviceBInherits ? [existing.serviceBId] : [],
@@ -94,6 +93,5 @@ export const removeLinkAction = defineFormAction({
     } finally {
       refresh();
     }
-    return {};
   },
 });
