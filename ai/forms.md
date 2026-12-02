@@ -1,36 +1,42 @@
 # Form Validation Errors
 
-How a form action's errors reach the screen, and what to put in a form's `messages` map. Getting this wrong shows raw codes like `TOO_SMALL` to the user (#180).
+How a form action's result reaches the screen, and what to put in a form's `messages` map. Getting this wrong shows raw codes like `too_small` to the user (#180).
 
 ## What the action returns
 
-`defineFormAction` from `@omer-x/next-form-actions` validates the form data with the action's Zod schema. When it fails, `bundleErrors` returns one entry per field, `{ [field]: code }`. The code comes from the Zod issue and is always **upper-cased**:
+`defineFormAction` from `@omer-x/next-form-actions` (v2) resolves to a `FormActionState<Data>`:
+
+| Result | When |
+|--------|------|
+| `{ status: "success", data }` | The action returned normally. `data` is what it returned, e.g. `"saved"` or `"recreated"` |
+| `{ status: "failure", fieldErrors, message? }` | The schema failed (`fieldErrors`), or the action called `displayMessage(type, text)` (`message`) |
+
+`fieldErrors` are keyed by the full path of the field (`"links.0.alias"`), and each field has a **list** of errors, `{ code, params? }`. The codes are written as they are, never upper-cased:
 
 | Zod issue | Code |
 |-----------|------|
-| `custom` (`refine`, `ctx.addIssue`) | The issue's message, upper-cased: `refine(..., "service_name_required")` → `SERVICE_NAME_REQUIRED` |
-| `too_small` / `too_big` | `TOO_SMALL` / `TOO_BIG`. The message given to `.min(1, "...")` or `.max(...)` is dropped |
-| `invalid_format` | `INVALID_<FORMAT>`, e.g. `INVALID_EMAIL`, `INVALID_URL` |
-| `invalid_type` with an undefined value (a missing field) | `REQUIRED` |
-| Anything else, e.g. `invalid_value` from `z.enum` | `UNKNOWN_ERROR` |
+| `custom` (`refine`, `ctx.addIssue`) | The issue's message: `refine(..., "service_name_required")` → `service_name_required` |
+| `too_small` / `too_big` | `too_small` / `too_big`. The message given to `.min(1, "...")` or `.max(...)` is dropped |
+| `invalid_format` | `invalid_<format>`, e.g. `invalid_email`, `invalid_url` |
+| `invalid_type` with an undefined value (a missing field) | `required` |
+| Anything else, e.g. `invalid_value` from `z.enum` | The Zod code, e.g. `invalid_value` |
 
-- Only the first segment of the issue path is used, so every error inside a nested value lands on the top-level field.
-- When a field has several issues, the last one wins.
-
-Errors thrown with `displayMessage(type, code)` are different: they are returned as `{ "[error]": "setup_failed" }` (or `[warning]`, `[success]`), and the code is **not** changed.
+`displayMessage` only takes `"error"` and `"warning"`. Success is signaled by returning, so there is no success message.
 
 ## How `Form` shows them
 
 `Form` (`src/components/ui/form.tsx`) wraps `BaseForm` from `@omer-x/tailwind-ui-kit/form`.
 
-- A key that belongs to a registered field (a `BaseFormField` with that `name`) is shown under that field. The text is `field messages[code]`, else `form messages[code]`, else the raw code.
-- Any other key, such as `[error]`, is shown as a message box at the top of the form, with `messages[code]` or the raw code. The `[...]` part of the key becomes `data-message-type`, which sets the box's color.
+- The app doesn't use `BaseFormField`, so no field is registered and every field error is shown as a message box at the top of the form, like `message`. Its text is `messages[code]`, or the raw code.
+- `successMessage(data)` is shown in a green box after a successful submission, until the next one. The forms that save or recreate use `data => messages[data]`.
+- Use `onResult` for anything else on the result, e.g. `result.status === "success"` to close a modal.
 
 A missing key in `messages` is never an error, the user just sees the raw code. Nothing warns about it.
 
 ## Conventions
 
 - Use `refine` for field-specific messages, not `.min(1, "...")`. `requiredString` in `src/actions/service.ts` is the example.
-- In `messages`, map UPPER_CASE keys for schema errors (`SERVICE_NAME_REQUIRED`, `TOO_SMALL`) and the codes as written for `displayMessage` (`setup_failed`).
-- A `jsonField` (`src/utils/jsonField.ts`) turns any error inside its JSON into one `custom` issue, so the field gets its single message, e.g. `INVALID_PORTS`.
-- Check the exact codes in the action tests (`src/actions/*.test.ts`), e.g. `{ name: "SERVICE_NAME_REQUIRED" }` or `{ "[error]": "create_failed" }`, and map those codes in the form.
+- In `messages`, map the codes as written: schema errors (`service_name_required`, `too_small`) and `displayMessage` texts (`setup_failed`).
+- A `jsonField` (`src/utils/jsonField.ts`) turns any error inside its JSON into one `custom` issue, so the field gets its single message, e.g. `invalid_ports`.
+- Check the exact results in the action tests (`src/actions/*.test.ts`) with the helpers of `src/utils/formResults.ts`, e.g. `success("saved")` or `failure("create_failed")`, and map those codes in the form.
+- A component that takes any action is generic over its data (`action: FormAction<Data>`), because a `FormAction<undefined>` doesn't accept an action that returns `never` or `"saved"`.
