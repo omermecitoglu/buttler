@@ -29,9 +29,19 @@ How a form action's result reaches the screen, and what to put in a form's `mess
 
 - The app doesn't use `BaseFormField`, so no field is registered and every field error is shown as a message box at the top of the form, like `message`. Its text is `messages[code]`, or the raw code.
 - `successMessage(data)` is shown in a green box after a successful submission, until the next one. The forms that save or recreate use `data => messages[data]`.
-- Use `onResult` for anything else on the result, e.g. `result.status === "success"` to close a modal.
+- Use `onResult` for side effects of the result, e.g. `result.status === "success"` to close a modal or clear an input.
 
 A missing key in `messages` is never an error, the user just sees the raw code. Nothing warns about it.
+
+## While the form submits
+
+Don't wrap the action to track a pending state. `useFormSubmission()` from `@omer-x/tailwind-ui-kit/form` gives `pending` and the latest `result` to any component **inside** the form:
+
+- `SubmitButton` (`src/components/ui/submit-button.tsx`) shows `pendingChildren` instead of its children, e.g. "Saving…".
+- `PendingFieldset` (`src/components/ui/pending-fieldset.tsx`) disables the fields inside it.
+- `RecreateSubmit` takes a `pendingLabel` and disables its checkboxes by itself.
+
+A field that must not be part of the form's markup is sent with a hidden input (e.g. `zoneId`), not with `formData.set` in a wrapper. Forms are never reset after a submission, so controlled inputs need no workaround. To clear a form after success, use `resetOnSuccess`.
 
 ## Conventions
 
@@ -39,4 +49,4 @@ A missing key in `messages` is never an error, the user just sees the raw code. 
 - In `messages`, map the codes as written: schema errors (`service_name_required`, `too_small`) and `displayMessage` texts (`setup_failed`).
 - A `jsonField` (`src/utils/jsonField.ts`) turns any error inside its JSON into one `custom` issue, so the field gets its single message, e.g. `invalid_ports`.
 - Check the exact results in the action tests (`src/actions/*.test.ts`) with the helpers of `src/utils/formResults.ts`, e.g. `success("saved")` or `failure("create_failed")`, and map those codes in the form.
-- A component that takes any action is generic over its data (`action: FormAction<Data>`), because a `FormAction<undefined>` doesn't accept an action that returns `never` or `"saved"`.
+- A component that takes an action and doesn't read its data types it as `action: FormAction<unknown>`, which accepts every action. Use the exact data type only when it's read, e.g. `FormAction<"saved" | "recreated">`.
