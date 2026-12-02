@@ -1,10 +1,9 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
 import { faFileImport } from "@fortawesome/free-solid-svg-icons/faFileImport";
 import { faXmark } from "@fortawesome/free-solid-svg-icons/faXmark";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { AnimatedPopup, DialogBackdrop, DialogTitle } from "@omer-x/tailwind-ui-kit/dialog";
+import { BaseDialog } from "@omer-x/tailwind-ui-kit/dialog";
 import { useTranslations } from "next-intl";
 import { type ChangeEvent, useId, useState } from "react";
 import type { ImportServicesResult } from "~/actions/service";
@@ -75,85 +74,79 @@ const ImportServicesModal = ({ action }: ImportServicesModalProps) => {
         <FontAwesomeIcon icon={faFileImport} className="size-3 text-slate-400" />
         <span>{t("button")}</span>
       </Button>
-      <Dialog.Root open={open} onOpenChange={next => (next ? setOpen(true) : close())}>
-        <Dialog.Portal>
-          <Dialog.Backdrop render={<DialogBackdrop className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />} />
-          <Dialog.Popup
-            render={(
-              <AnimatedPopup
-                className="z-50 mt-0 flex max-h-[90dvh] w-full max-w-[min(32rem,calc(100vw-2rem))] flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
-              />
-            )}
-          >
-            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-800 px-6 py-4">
-              <Dialog.Title render={<DialogTitle className="min-w-0 truncate text-base font-semibold text-slate-100" />}>
-                {t("title")}
-              </Dialog.Title>
-              <Button size="xs" variant="ghost" onClick={close} aria-label={t("close")} className="size-7 shrink-0 p-0">
-                <FontAwesomeIcon icon={faXmark} className="size-3.5" />
-              </Button>
-            </div>
-            <div className="flex flex-col gap-6 overflow-y-auto p-6">
-              {imported ? (
-                <div className="flex flex-col gap-4 text-sm">
-                  <p className="rounded-md border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-emerald-400">
-                    {t("imported", { count: imported.deployed.length + imported.waiting.length })}
-                  </p>
-                  {imported.deployed.length > 0 && (
-                    <div>
-                      <p className="font-semibold text-slate-200">{t("deployed")}</p>
-                      <ul className="mt-1 list-disc pl-5 text-slate-400">
-                        {imported.deployed.map(name => <li key={name}>{name}</li>)}
-                      </ul>
-                    </div>
-                  )}
-                  {imported.waiting.length > 0 && (
-                    <div>
-                      <p className="font-semibold text-slate-200">{t("waiting")}</p>
-                      <p className="mt-1 text-xs text-slate-500">{t("waitingHelp")}</p>
-                      <ul className="mt-1 list-disc pl-5 text-slate-400">
-                        {imported.waiting.map(name => <li key={name}>{name}</li>)}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <>
-                  <p className="text-sm text-slate-400">{t("description")}</p>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor={inputId}>{t("file")}</Label>
-                    <input
-                      id={inputId}
-                      type="file"
-                      accept="application/json,.json"
-                      disabled={isImporting}
-                      onChange={handleFile}
-                      className="text-sm text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-slate-200"
-                    />
+      <BaseDialog.Root open={open} onOpenChange={next => (next ? setOpen(true) : close())}>
+        <BaseDialog.Popup
+          renderBackdrop={<div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />}
+          className="z-50 mt-0 flex max-h-[90dvh] w-full max-w-[min(32rem,calc(100vw-2rem))] flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
+        >
+          <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-800 px-6 py-4">
+            <BaseDialog.Title className="min-w-0 truncate text-base font-semibold text-slate-100">
+              {t("title")}
+            </BaseDialog.Title>
+            <Button size="xs" variant="ghost" onClick={close} iconOnly aria-label={t("close")} className="size-7 shrink-0">
+              <FontAwesomeIcon icon={faXmark} className="size-3.5" />
+            </Button>
+          </div>
+          <div className="flex flex-col gap-6 overflow-y-auto p-6">
+            {imported ? (
+              <div className="flex flex-col gap-4 text-sm">
+                <p className="rounded-md border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-emerald-400">
+                  {t("imported", { count: imported.deployed.length + imported.waiting.length })}
+                </p>
+                {imported.deployed.length > 0 && (
+                  <div>
+                    <p className="font-semibold text-slate-200">{t("deployed")}</p>
+                    <ul className="mt-1 list-disc pl-5 text-slate-400">
+                      {imported.deployed.map(name => <li key={name}>{name}</li>)}
+                    </ul>
                   </div>
-                  {isImporting && <p className="text-sm text-slate-400">{t("importing")}</p>}
-                  {error && (
-                    <p className="rounded-md border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">{error}</p>
-                  )}
-                  {result !== null && result !== "failed" && result.status === "conflicts" && (
-                    <div className="rounded-md border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">
-                      <p className="font-semibold">{t("conflicts.title")}</p>
-                      <ul className="mt-2 list-disc space-y-1 pl-5">
-                        {result.conflicts.map(conflict => (
-                          <li key={JSON.stringify(conflict)}>{describeConflict(conflict)}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </>
-              )}
-              <div className="flex justify-end">
-                <Button type="button" variant="ghost" size="sm" onClick={close}>{t("done")}</Button>
+                )}
+                {imported.waiting.length > 0 && (
+                  <div>
+                    <p className="font-semibold text-slate-200">{t("waiting")}</p>
+                    <p className="mt-1 text-xs text-slate-500">{t("waitingHelp")}</p>
+                    <ul className="mt-1 list-disc pl-5 text-slate-400">
+                      {imported.waiting.map(name => <li key={name}>{name}</li>)}
+                    </ul>
+                  </div>
+                )}
               </div>
+            ) : (
+              <>
+                <p className="text-sm text-slate-400">{t("description")}</p>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={inputId}>{t("file")}</Label>
+                  <input
+                    id={inputId}
+                    type="file"
+                    accept="application/json,.json"
+                    disabled={isImporting}
+                    onChange={handleFile}
+                    className="text-sm text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-slate-200"
+                  />
+                </div>
+                {isImporting && <p className="text-sm text-slate-400">{t("importing")}</p>}
+                {error && (
+                  <p className="rounded-md border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">{error}</p>
+                )}
+                {result !== null && result !== "failed" && result.status === "conflicts" && (
+                  <div className="rounded-md border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">
+                    <p className="font-semibold">{t("conflicts.title")}</p>
+                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                      {result.conflicts.map(conflict => (
+                        <li key={JSON.stringify(conflict)}>{describeConflict(conflict)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            )}
+            <div className="flex justify-end">
+              <Button type="button" variant="ghost" size="sm" onClick={close}>{t("done")}</Button>
             </div>
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
+          </div>
+        </BaseDialog.Popup>
+      </BaseDialog.Root>
     </>
   );
 };
