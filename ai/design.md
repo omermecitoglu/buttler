@@ -21,12 +21,14 @@ The dark mode variant is **data-attribute driven** — toggle `data-theme="dark"
 ### Required Dependencies
 
 ```bash
-npm install tailwindcss @omer-x/tailwind-ui-kit@alpha @base-ui/react clsx tailwind-merge
+npm install tailwindcss @omer-x/tailwind-ui-kit@alpha @base-ui/react @omer-x/next-form-actions@alpha zod cn
 ```
 
 > [!IMPORTANT]
 > `@omer-x/tailwind-ui-kit@alpha` has these **peer dependencies** that must be installed separately:
-> `@base-ui/react ^1`, `@fortawesome/free-brands-svg-icons ^7`, `@fortawesome/free-solid-svg-icons ^7`, `@fortawesome/react-fontawesome ^3`, `clsx ^2`, `tailwind-merge ^3`, `react ^19`, `tailwindcss ^4`
+> `@base-ui/react ^1`, `@omer-x/next-form-actions ^2.0.0-alpha.1`, `react ^19`, `react-dom ^19`, `tailwindcss ^4`, `zod ^4`
+>
+> The app never imports `@base-ui/react` itself: every part has a kit replacement (`BaseDialog`, `BaseDrawer`, `BaseToast`, `BaseTooltip`, …).
 
 ---
 
@@ -61,10 +63,10 @@ npm install tailwindcss @omer-x/tailwind-ui-kit@alpha @base-ui/react clsx tailwi
 
 ## Utility: `cn()`
 
-All components use a `cn()` helper (powered by `clsx` + `tailwind-merge`) to safely compose class names and handle conflicts.
+All components use `cn()` from the [`cn`](https://www.npmjs.com/package/cn) package to safely compose class names and handle conflicts (#56).
 
 ```ts
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { cn } from "cn";
 
 // Merge conditional classes with safe Tailwind deduplication
 cn("px-4 py-2", isActive && "bg-blue-500", className);
@@ -80,14 +82,16 @@ All components are imported from their named sub-path exports.
 
 | Component | Description |
 |---|---|
-| `BaseButton` | Accessible, styleable button with ripple effect, loading state, and 4 sizes. Wraps `PulseButton`. |
+| `BaseButton` | Accessible, styleable button with ripple effect, pending state, and 4 sizes. |
 
 **Props:**
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | Controls height, padding, and font size |
-| `pending` | `boolean` | `false` | Shows a spinning icon and disables interaction |
+| `pending` | `boolean` | `false` | Shows the `spinner`, blocks clicks and keeps focus. A submit button is also pending while its form submits |
+| `spinner` | `ReactNode` | — | Shown while pending. `Button` (`src/components/ui/button.tsx`) passes Font Awesome's spinner |
+| `iconOnly` | `boolean` | `false` | A square button for one icon, needs an `aria-label`. The spinner replaces the icon while pending |
 | `disabled` | `boolean` | — | Disables the button |
 | `focusableWhenDisabled` | `boolean` | — | Keeps focus ring while disabled |
 | `className` | `string` | — | Fully controls colors, borders, etc. |
@@ -140,21 +144,22 @@ const btnClass = cn([
 
 | Prop | Type | Description |
 |---|---|---|
-| `action` | `(state, formData) => Promise<Record<string, string>>` | Server action; return field-keyed error messages |
-| `defaultValues` | `Record<string, unknown>` | Used when `onlyDirty` is enabled |
-| `onlyDirty` | `boolean` | Only submits fields that changed from `defaultValues` |
-| `messages` | `Record<string, string>` | Translation map for server error codes → human messages (see `ai/forms.md` for the codes) |
-| `onStateChange` | `(state) => void` | Callback fired whenever action state changes |
+| `action` | `FormAction<Data>` | A `defineFormAction` action of `@omer-x/next-form-actions` v2 (see `ai/forms.md`) |
+| `formatMessage` | `(code, params) => string` | Turns error codes into texts. `Form` builds it from its `messages` map |
+| `onResult` | `(result) => void` | Called once per completed submission, never on mount |
+| `resetOnSuccess` | `boolean` | Resets the fields after a successful submission. Forms are never reset otherwise |
+| `defaultValues` / `onlyDirty` | | Only submits the fields that changed from `defaultValues` |
+
+Form-level messages are rendered with `useFormMessages()`. `Form` shows them at its top, plus its own `successMessage`.
 
 **`BaseFormField` props:**
 
 | Prop | Type | Description |
 |---|---|---|
-| `schema` | `ZodType` | Zod schema for the field — drives HTML constraints and error messages |
-| `name` | `string` | Form field name |
+| `schema` | `ZodType` | Zod schema for the field — drives HTML constraints, which are checked in the browser |
+| `name` | `string` | Form field name, also links the field errors |
 | `label` | `string` | Optional label text |
-| `clientSideErrors` | `Partial<Record<keyof ValidityState, string \| fn>>` | Custom client-side validation messages |
-| `control` | `render prop` | Custom input renderer (replaces default `<input>`) |
+| `control` | render prop | Custom input renderer (replaces default `<input>`) |
 
 **Example:**
 
@@ -180,12 +185,18 @@ const schema = z.object({ email: z.string().email() });
 
 | Component | Description |
 |---|---|
-| `AnimatedPopup` | Centered modal popup with scale + opacity enter/exit animations and nested-dialog stacking. |
-| `DialogBackdrop` | Semi-transparent overlay backdrop (opacity-20 light / opacity-70 dark). |
-| `DialogTitle` | Pre-styled `<h2>` for modal titles (`text-xl font-semibold`). |
+| `BaseDialog` | `Root`, `Trigger`, `Popup`, `Title`, `Description`, `Close`. `Popup` brings its portal and backdrop (style it with `renderBackdrop`) and is centered with scale and fade transitions |
+| `BaseDrawer` | A panel that slides in from an edge (`swipeDirection`). The mobile menu (`MobileHeader`) is one |
 
 > [!TIP]
-> Use these primitives with `@base-ui/react/dialog` as the controller. `AnimatedPopup` and `DialogBackdrop` are render-prop based — pass them as `render` to Base UI's `Dialog.Popup` and `Dialog.Backdrop`.
+> The modals keep their own sizes and colors in `className`, and `renderBackdrop={<div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />}`.
+
+### `@omer-x/tailwind-ui-kit/feedback` and `/overlay`
+
+| Component | Description |
+|---|---|
+| `BaseToast`, `useToast` | Toasts. `ToastProvider` (`src/components/ui/toast.tsx`) renders the viewport, `useToast()` adds them |
+| `BaseTooltip` | Tooltips. `Tooltip` (`src/components/ui/tooltip.tsx`) wraps it |
 
 ---
 
@@ -280,6 +291,6 @@ Wide screens (lg and up)             Narrow screens
 - **Logs** (`/services/[id]/logs`)
 - **Settings** (`/services/[id]/settings`): only for the admin, has the domains and the deletion.
 
-Power and deploy actions report through toasts. `ToastProvider` (`src/components/ui/toast.tsx`) is mounted in the base layout, use `Toast.useToastManager()` from `@base-ui/react/toast` below it.
+Power and deploy actions report through toasts. `ToastProvider` (`src/components/ui/toast.tsx`) is mounted in the base layout, use `useToast()` from `@omer-x/tailwind-ui-kit/feedback` below it.
 
 The layout is not rendered again while switching between the tabs, and its `notFound()` is handled by `services/not-found.tsx`.
