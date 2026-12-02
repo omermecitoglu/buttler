@@ -51,8 +51,8 @@ const MobileHeader = ({ currentUser, isAdmin }: MobileHeaderProps) => {
         </BaseDrawer.Trigger>
         <BaseDrawer.Popup
           size="xs"
-          renderBackdrop={<div className="z-40 backdrop-blur-xs lg:hidden" />}
-          renderViewport={<div className="z-50 lg:hidden" />}
+          renderBackdrop={<div className="backdrop-blur-xs lg:hidden" />}
+          renderViewport={<div className="lg:hidden" />}
           className="flex max-w-[85vw] flex-col border-l border-slate-800 bg-slate-900 text-slate-100"
         >
           <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800 pr-2 pl-6">

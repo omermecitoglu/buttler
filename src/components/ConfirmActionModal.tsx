@@ -95,8 +95,8 @@ const ConfirmActionModal = ({
       )}
       <BaseDialog.Root open={open} onOpenChange={handleOpenChange}>
         <BaseDialog.Popup
-          renderBackdrop={<div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />}
-          className="z-50 mt-0 flex max-h-[90dvh] w-full max-w-[min(32rem,calc(100vw-2rem))] flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
+          renderBackdrop={<div className="fixed inset-0 bg-black/60 backdrop-blur-xs" />}
+          className="mt-0 flex max-h-[90dvh] w-full max-w-[min(32rem,calc(100vw-2rem))] flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
         >
           <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-800 px-6 py-4">
             <BaseDialog.Title className="min-w-0 truncate text-base font-semibold text-slate-100">

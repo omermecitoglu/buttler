@@ -40,9 +40,9 @@ const EditServiceModal = ({ action, edit, iconOnly = false }: EditServiceModalPr
       </Button>
       <BaseDialog.Root open={open} onOpenChange={setOpen}>
         <BaseDialog.Popup
-          renderBackdrop={<div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />}
+          renderBackdrop={<div className="fixed inset-0 bg-black/60 backdrop-blur-xs" />}
           className={cn(
-            "z-50 mt-0 flex max-h-[90dvh] w-full flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl",
+            "mt-0 flex max-h-[90dvh] w-full flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl",
             isNarrow ? "max-w-[min(32rem,calc(100vw-2rem))]" : "max-w-[min(48rem,calc(100vw-2rem))]",
           )}
         >

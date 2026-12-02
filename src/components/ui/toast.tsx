@@ -25,7 +25,7 @@ function getIcon(type?: string) {
 const Toasts = () => {
   const t = useTranslations("BaseLayout");
   return (
-    <BaseToast.Viewport aria-label={t("notifications")} className="z-60 w-[min(22rem,calc(100vw-2rem))]">
+    <BaseToast.Viewport aria-label={t("notifications")} className="w-[min(22rem,calc(100vw-2rem))]">
       {toast => {
         const { icon, className } = getIcon(toast.type);
         return (
