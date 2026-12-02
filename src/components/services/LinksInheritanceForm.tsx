@@ -6,6 +6,7 @@ import RecreateSubmit, { getRecreateHelpKey } from "~/components/services/Recrea
 import Form from "~/components/ui/form";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import PendingFieldset from "~/components/ui/pending-fieldset";
 import type { ContainerState } from "~/utils/containerState";
 import type { FormAction } from "@omer-x/next-form-actions";
 
@@ -49,11 +50,9 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
   const t = useTranslations("ServicePage.links.inheritance");
   const tRecreate = useTranslations("Recreate");
   const idPrefix = useId();
-  // Controlled inputs, outside of the form, so they aren't reset when the action fails.
   // Only the links that were changed are here, a link that was added later starts with what is saved.
   const [states, setStates] = useState<Partial<Record<string, LinkState>>>({});
   const [recreate, setRecreate] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
 
   const editable = links.flatMap(({ linkId, inheritance }) => {
     if (!inheritance) return [];
@@ -77,15 +76,6 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
     setStates({ ...states, [linkId]: { ...state, ...change } });
   };
 
-  const handleAction: typeof action = async (state, formData) => {
-    setIsSaving(true);
-    try {
-      return await action(state, formData);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
   const messages = {
     saved: t("messages.saved"),
     recreated: t("messages.recreated"),
@@ -107,7 +97,6 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
             type="checkbox"
             checked={state.inherits}
             onChange={event => update(linkId, state, { inherits: event.target.checked })}
-            disabled={isSaving}
             className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
           />
           <Label htmlFor={`${idPrefix}-${linkId}-inherits`} className="font-normal tracking-normal normal-case">
@@ -136,7 +125,6 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
                         onChange={event => update(linkId, state, {
                           names: { ...state.names, [variable.id]: event.target.value },
                         })}
-                        disabled={isSaving}
                       />
                     </div>
                   </div>
@@ -150,47 +138,54 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
     );
   };
 
+  const list = (
+    <ul className="divide-y divide-slate-800/80">
+      {links.map(({ linkId, header }) => {
+        const item = editable.find(editableLink => editableLink.linkId === linkId);
+        return (
+          <li key={linkId} className="space-y-3 py-3">
+            {header}
+            {item && <PendingFieldset>{renderInheritance(item)}</PendingFieldset>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  if (!hasFields) return <div className="flex flex-col gap-4">{list}</div>;
+
   return (
-    <div className="flex flex-col gap-4">
-      <ul className="divide-y divide-slate-800/80">
-        {links.map(({ linkId, header }) => {
-          const item = editable.find(editableLink => editableLink.linkId === linkId);
-          return (
-            <li key={linkId} className="space-y-3 py-3">
-              {header}
-              {item && renderInheritance(item)}
-            </li>
-          );
-        })}
-      </ul>
-      {hasFields && (
-        <Form action={handleAction} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
-          <input
-            type="hidden"
-            name="links"
-            value={JSON.stringify(editable.map(({ linkId, inheritance, state }) => ({
-              linkId,
-              inherits: state.inherits,
-              names: inheritance.variables.flatMap(variable => {
-                const name = state.names[variable.id]?.trim();
-                return name && name !== variable.key ? [{ sharedVariableId: variable.id, name }] : [];
-              }),
-            })))}
-          />
-          <RecreateSubmit
-            options={containerState === "running" ? [{
-              name: "recreate",
-              label: tRecreate("container"),
-              checked: recreate,
-              onChange: setRecreate,
-            }] : []}
-            help={tRecreate(`help.${getRecreateHelpKey(containerState, recreate)}`)}
-            submitLabel={isSaving ? t("saving") : t("save")}
-            isSaving={isSaving}
-          />
-        </Form>
-      )}
-    </div>
+    <Form
+      action={action}
+      messages={messages}
+      successMessage={data => messages[data]}
+      className="flex w-full flex-col items-stretch gap-4"
+    >
+      {list}
+      <input
+        type="hidden"
+        name="links"
+        value={JSON.stringify(editable.map(({ linkId, inheritance, state }) => ({
+          linkId,
+          inherits: state.inherits,
+          names: inheritance.variables.flatMap(variable => {
+            const name = state.names[variable.id]?.trim();
+            return name && name !== variable.key ? [{ sharedVariableId: variable.id, name }] : [];
+          }),
+        })))}
+      />
+      <RecreateSubmit
+        options={containerState === "running" ? [{
+          name: "recreate",
+          label: tRecreate("container"),
+          checked: recreate,
+          onChange: setRecreate,
+        }] : []}
+        help={tRecreate(`help.${getRecreateHelpKey(containerState, recreate)}`)}
+        submitLabel={t("save")}
+        pendingLabel={t("saving")}
+      />
+    </Form>
   );
 };
 

@@ -3,34 +3,20 @@
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
-import Button from "~/components/ui/button";
+import { useId } from "react";
 import Form from "~/components/ui/form";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import SubmitButton from "~/components/ui/submit-button";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type AddUserFormProps<Data> = {
-  action: FormAction<Data>,
+export type AddUserFormProps = {
+  action: FormAction<unknown>,
 };
 
-const AddUserForm = <Data,>({ action }: AddUserFormProps<Data>) => {
+const AddUserForm = ({ action }: AddUserFormProps) => {
   const t = useTranslations("SettingsPage.users");
   const id = useId();
-  // Uncontrolled inputs are reset when the action fails
-  const [login, setLogin] = useState("");
-  const [isAdding, setIsAdding] = useState(false);
-
-  const handleAction: typeof action = async (state, formData) => {
-    setIsAdding(true);
-    try {
-      const result = await action(state, formData);
-      if (result.status === "success") setLogin("");
-      return result;
-    } finally {
-      setIsAdding(false);
-    }
-  };
 
   const messages = {
     unknown_user: t("messages.unknown_user"),
@@ -39,7 +25,7 @@ const AddUserForm = <Data,>({ action }: AddUserFormProps<Data>) => {
   };
 
   return (
-    <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-4">
+    <Form action={action} messages={messages} resetOnSuccess className="flex w-full flex-col items-stretch gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1 space-y-1.5">
           <Label htmlFor={id}>{t("loginLabel")}</Label>
@@ -51,14 +37,12 @@ const AddUserForm = <Data,>({ action }: AddUserFormProps<Data>) => {
             autoCapitalize="none"
             spellCheck={false}
             placeholder={t("loginPlaceholder")}
-            value={login}
-            onChange={e => setLogin(e.target.value)}
           />
         </div>
-        <Button type="submit" variant="primary" size="md" pending={isAdding} className="gap-2">
-          {!isAdding && <FontAwesomeIcon icon={faPlus} className="size-3" />}
-          <span>{isAdding ? t("adding") : t("add")}</span>
-        </Button>
+        <SubmitButton variant="primary" size="md" pendingChildren={<span>{t("adding")}</span>} className="gap-2">
+          <FontAwesomeIcon icon={faPlus} className="size-3" />
+          <span>{t("add")}</span>
+        </SubmitButton>
       </div>
     </Form>
   );

@@ -3,35 +3,23 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import HostnameFields, { type HostnameFieldsProps } from "~/components/domains/HostnameFields";
-import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
+import SubmitButton from "~/components/ui/submit-button";
 import { findZone, getSubdomain, joinHostname, normalizeHostname } from "~/core/domains";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type DashboardDomainFormProps<Data> = {
-  action: FormAction<Data>,
+export type DashboardDomainFormProps = {
+  action: FormAction<unknown>,
   zones: HostnameFieldsProps["zones"],
   currentHostname: string | null,
 };
 
-const DashboardDomainForm = <Data,>({ action, zones, currentHostname }: DashboardDomainFormProps<Data>) => {
+const DashboardDomainForm = ({ action, zones, currentHostname }: DashboardDomainFormProps) => {
   const t = useTranslations("SettingsPage.domain");
   const currentZone = currentHostname === null ? undefined : findZone(currentHostname, zones);
-  // Uncontrolled inputs are reset when the action fails
   const currentSubdomain = currentHostname !== null && currentZone ? getSubdomain(currentHostname, currentZone.name) : "";
   const [subdomain, setSubdomain] = useState(currentSubdomain);
   const [zoneId, setZoneId] = useState((currentZone ?? zones[0]).id);
-  const [isSaving, setIsSaving] = useState(false);
-
-  const handleAction: typeof action = async (state, formData) => {
-    formData.set("zoneId", zoneId);
-    setIsSaving(true);
-    try {
-      return await action(state, formData);
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   const messages = {
     hostname_taken: t("messages.hostname_taken"),
@@ -44,7 +32,9 @@ const DashboardDomainForm = <Data,>({ action, zones, currentHostname }: Dashboar
   const hostname = zone && joinHostname(normalizeHostname(subdomain), zone.name);
 
   return (
-    <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-4">
+    <Form action={action} messages={messages} className="flex w-full flex-col items-stretch gap-4">
+      {/* The zone is chosen in a select without a name */}
+      <input type="hidden" name="zoneId" value={zoneId} />
       <HostnameFields
         zones={zones}
         subdomain={subdomain}
@@ -53,9 +43,9 @@ const DashboardDomainForm = <Data,>({ action, zones, currentHostname }: Dashboar
         onZoneChange={setZoneId}
       />
       <div>
-        <Button type="submit" variant="primary" size="md" pending={isSaving} disabled={hostname === currentHostname}>
-          {isSaving ? t("saving") : t("save")}
-        </Button>
+        <SubmitButton variant="primary" size="md" disabled={hostname === currentHostname} pendingChildren={t("saving")}>
+          {t("save")}
+        </SubmitButton>
       </div>
     </Form>
   );

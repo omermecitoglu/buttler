@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import RecreateSubmit, { getRecreateHelpKey } from "~/components/services/RecreateSubmit";
 import Form from "~/components/ui/form";
 import Label from "~/components/ui/label";
+import PendingFieldset from "~/components/ui/pending-fieldset";
 import { DEVICE_KINDS, type DeviceKind } from "~/core/devices";
 import type { ContainerState } from "~/utils/containerState";
 import type { FormAction } from "@omer-x/next-form-actions";
@@ -19,20 +20,9 @@ const DevicesForm = ({ action, devices, containerState }: DevicesFormProps) => {
   const t = useTranslations("ServicePage.settings.devices");
   const tRecreate = useTranslations("Recreate");
   const id = useId();
-  // Controlled inputs, so they aren't reset when the action fails
   const [selected, setSelected] = useState<DeviceKind[]>(devices);
   const [recreate, setRecreate] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const canRecreate = containerState === "running";
-
-  const handleAction: typeof action = async (state, formData) => {
-    setIsSaving(true);
-    try {
-      return await action(state, formData);
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   const toggle = (kind: DeviceKind, checked: boolean) => {
     const next = new Set<DeviceKind>(selected);
@@ -51,24 +41,25 @@ const DevicesForm = ({ action, devices, containerState }: DevicesFormProps) => {
   };
 
   return (
-    <Form action={handleAction} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
+    <Form action={action} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
       <input type="hidden" name="devices" value={JSON.stringify(DEVICE_KINDS.filter(kind => selected.includes(kind)))} />
-      {DEVICE_KINDS.map(kind => (
-        <div key={kind} className="flex items-start gap-2">
-          <input
-            id={`${id}-${kind}`}
-            type="checkbox"
-            checked={selected.includes(kind)}
-            onChange={event => toggle(kind, event.target.checked)}
-            disabled={isSaving}
-            className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
-          />
-          <div>
-            <Label htmlFor={`${id}-${kind}`} className="font-normal tracking-normal normal-case">{t(`kinds.${kind}.label`)}</Label>
-            <p className="mt-1 text-xs text-slate-500">{t(`kinds.${kind}.description`)}</p>
+      <PendingFieldset className="flex flex-col gap-4">
+        {DEVICE_KINDS.map(kind => (
+          <div key={kind} className="flex items-start gap-2">
+            <input
+              id={`${id}-${kind}`}
+              type="checkbox"
+              checked={selected.includes(kind)}
+              onChange={event => toggle(kind, event.target.checked)}
+              className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
+            />
+            <div>
+              <Label htmlFor={`${id}-${kind}`} className="font-normal tracking-normal normal-case">{t(`kinds.${kind}.label`)}</Label>
+              <p className="mt-1 text-xs text-slate-500">{t(`kinds.${kind}.description`)}</p>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </PendingFieldset>
       <RecreateSubmit
         options={canRecreate ? [{
           name: "recreate",
@@ -77,8 +68,8 @@ const DevicesForm = ({ action, devices, containerState }: DevicesFormProps) => {
           onChange: setRecreate,
         }] : []}
         help={tRecreate(`help.${getRecreateHelpKey(containerState, recreate)}`)}
-        submitLabel={isSaving ? t("saving") : t("save")}
-        isSaving={isSaving}
+        submitLabel={t("save")}
+        pendingLabel={t("saving")}
       />
     </Form>
   );

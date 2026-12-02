@@ -1,8 +1,8 @@
 "use client";
 
-import { BaseForm, useFormMessages } from "@omer-x/tailwind-ui-kit/form";
+import { BaseForm, useFormMessages, useFormSubmission } from "@omer-x/tailwind-ui-kit/form";
 import { cn } from "cn";
-import { type ComponentProps, useState } from "react";
+import type { ComponentProps } from "react";
 
 export type FormProps<Data> = Omit<ComponentProps<typeof BaseForm<Data>>, "formatMessage"> & {
   /** Display texts of the error codes, a code without one is shown as it is */
@@ -29,37 +29,36 @@ const FormAlerts = () => {
   ));
 };
 
+const FormSuccess = <Data,>({ message }: { message: (data: Data) => string | undefined }) => {
+  const { result } = useFormSubmission<Data>();
+  const text = result.status === "success" ? message(result.data) : undefined;
+  if (!text) return null;
+  return (
+    <div
+      role="status"
+      className="w-full flex items-start gap-3 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400"
+    >
+      {text}
+    </div>
+  );
+};
+
 const Form = <Data,>({
   messages,
   successMessage,
-  onResult,
   className,
   children,
   ...otherProps
-}: FormProps<Data>) => {
-  const [success, setSuccess] = useState<string>();
-  return (
-    <BaseForm
-      {...otherProps}
-      formatMessage={code => messages?.[code] ?? code}
-      onResult={result => {
-        setSuccess(result.status === "success" ? successMessage?.(result.data) : undefined);
-        onResult?.(result);
-      }}
-      className={cn("grid justify-items-start gap-6", className)}
-    >
-      <FormAlerts />
-      {success && (
-        <div
-          role="status"
-          className="w-full flex items-start gap-3 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400"
-        >
-          {success}
-        </div>
-      )}
-      {children}
-    </BaseForm>
-  );
-};
+}: FormProps<Data>) => (
+  <BaseForm
+    {...otherProps}
+    formatMessage={code => messages?.[code] ?? code}
+    className={cn("grid justify-items-start gap-6", className)}
+  >
+    <FormAlerts />
+    {successMessage && <FormSuccess message={successMessage} />}
+    {children}
+  </BaseForm>
+);
 
 export default Form;

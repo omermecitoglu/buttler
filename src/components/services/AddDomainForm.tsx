@@ -5,38 +5,24 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import HostnameFields, { type HostnameFieldsProps } from "~/components/domains/HostnameFields";
-import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import SubmitButton from "~/components/ui/submit-button";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type AddDomainFormProps<Data> = {
-  action: FormAction<Data>,
+export type AddDomainFormProps = {
+  action: FormAction<unknown>,
   zones: HostnameFieldsProps["zones"],
   defaultPort?: number,
 };
 
-const AddDomainForm = <Data,>({ action, zones, defaultPort }: AddDomainFormProps<Data>) => {
+const AddDomainForm = ({ action, zones, defaultPort }: AddDomainFormProps) => {
   const t = useTranslations("ServicePage.settings.domains");
   const idPrefix = useId();
-  // Uncontrolled inputs are reset when the action fails
   const [subdomain, setSubdomain] = useState("");
   const [zoneId, setZoneId] = useState(zones[0].id);
   const [port, setPort] = useState(defaultPort?.toString() ?? "");
-  const [isAdding, setIsAdding] = useState(false);
-
-  const handleAction: typeof action = async (state, formData) => {
-    formData.set("zoneId", zoneId);
-    setIsAdding(true);
-    try {
-      const result = await action(state, formData);
-      if (result.status === "success") setSubdomain("");
-      return result;
-    } finally {
-      setIsAdding(false);
-    }
-  };
 
   const messages = {
     add_failed: t("messages.add_failed"),
@@ -49,7 +35,14 @@ const AddDomainForm = <Data,>({ action, zones, defaultPort }: AddDomainFormProps
   };
 
   return (
-    <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-4">
+    <Form
+      action={action}
+      messages={messages}
+      onResult={result => result.status === "success" && setSubdomain("")}
+      className="flex w-full flex-col items-stretch gap-4"
+    >
+      {/* The zone is chosen in a select without a name */}
+      <input type="hidden" name="zoneId" value={zoneId} />
       <HostnameFields
         zones={zones}
         subdomain={subdomain}
@@ -72,10 +65,10 @@ const AddDomainForm = <Data,>({ action, zones, defaultPort }: AddDomainFormProps
             onChange={e => setPort(e.target.value)}
           />
         </div>
-        <Button type="submit" variant="primary" size="md" pending={isAdding} className="gap-2">
-          {!isAdding && <FontAwesomeIcon icon={faPlus} className="size-3" />}
-          <span>{isAdding ? t("adding") : t("add")}</span>
-        </Button>
+        <SubmitButton variant="primary" size="md" pendingChildren={<span>{t("adding")}</span>} className="gap-2">
+          <FontAwesomeIcon icon={faPlus} className="size-3" />
+          <span>{t("add")}</span>
+        </SubmitButton>
       </div>
     </Form>
   );

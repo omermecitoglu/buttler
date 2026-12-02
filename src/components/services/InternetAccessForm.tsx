@@ -5,6 +5,7 @@ import { useState } from "react";
 import InternetAccessChoice from "~/components/services/InternetAccessChoice";
 import RecreateSubmit, { getRecreateHelpKey } from "~/components/services/RecreateSubmit";
 import Form from "~/components/ui/form";
+import PendingFieldset from "~/components/ui/pending-fieldset";
 import type { ContainerState } from "~/utils/containerState";
 import type { FormAction } from "@omer-x/next-form-actions";
 
@@ -20,17 +21,7 @@ const InternetAccessForm = ({ action, hasInternetAccess, containerState }: Inter
   // Controlled inputs, so they aren't reset when the action fails
   const [internetAccess, setInternetAccess] = useState(hasInternetAccess);
   const [recreate, setRecreate] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const canRecreate = containerState === "running";
-
-  const handleAction: typeof action = async (state, formData) => {
-    setIsSaving(true);
-    try {
-      return await action(state, formData);
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   const messages = {
     saved: t("messages.saved"),
@@ -41,8 +32,10 @@ const InternetAccessForm = ({ action, hasInternetAccess, containerState }: Inter
   };
 
   return (
-    <Form action={handleAction} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
-      <InternetAccessChoice value={internetAccess} onChange={setInternetAccess} disabled={isSaving} />
+    <Form action={action} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
+      <PendingFieldset>
+        <InternetAccessChoice value={internetAccess} onChange={setInternetAccess} />
+      </PendingFieldset>
       <RecreateSubmit
         options={canRecreate ? [{
           name: "recreate",
@@ -51,8 +44,8 @@ const InternetAccessForm = ({ action, hasInternetAccess, containerState }: Inter
           onChange: setRecreate,
         }] : []}
         help={tRecreate(`help.${getRecreateHelpKey(containerState, recreate)}`)}
-        submitLabel={isSaving ? t("saving") : t("save")}
-        isSaving={isSaving}
+        submitLabel={t("save")}
+        pendingLabel={t("saving")}
       />
     </Form>
   );
