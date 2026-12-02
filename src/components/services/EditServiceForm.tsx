@@ -8,7 +8,7 @@ import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type ServiceEditAction = FormAction;
+export type ServiceEditAction = FormAction<unknown>;
 
 export type EditServiceFormProps = {
   action: ServiceEditAction,
@@ -24,8 +24,6 @@ function canRecreate(edit: ServiceEdit) {
 const EditServiceForm = ({ action, edit, onClose }: EditServiceFormProps) => {
   const t = useTranslations("ServicePage.edit");
   const tRecreate = useTranslations("Recreate");
-  const [isSaving, setIsSaving] = useState(false);
-  // Controlled, so it isn't reset when the action fails
   const [recreate, setRecreate] = useState(false);
   const [recreateLinked, setRecreateLinked] = useState(false);
   const canRecreateLinked = edit.section === "variables" && edit.canRecreateLinked;
@@ -45,17 +43,6 @@ const EditServiceForm = ({ action, edit, onClose }: EditServiceFormProps) => {
     return t("help.restart");
   };
 
-  const handleAction: typeof action = async (state, formData) => {
-    setIsSaving(true);
-    try {
-      const result = await action(state, formData);
-      if (result.status === "success") onClose();
-      return result;
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
   const messages = {
     update_failed: t("messages.update_failed"),
     recreate_failed: t("messages.recreate_failed"),
@@ -72,7 +59,12 @@ const EditServiceForm = ({ action, edit, onClose }: EditServiceFormProps) => {
   };
 
   return (
-    <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-6">
+    <Form
+      action={action}
+      messages={messages}
+      onResult={result => result.status === "success" && onClose()}
+      className="flex w-full flex-col items-stretch gap-6"
+    >
       <EditServiceFields edit={edit} />
       <RecreateSubmit
         options={[
@@ -90,8 +82,8 @@ const EditServiceForm = ({ action, edit, onClose }: EditServiceFormProps) => {
           }] : [],
         ]}
         help={getHelp()}
-        submitLabel={isSaving ? t("saving") : t("save")}
-        isSaving={isSaving}
+        submitLabel={t("save")}
+        pendingLabel={t("saving")}
       >
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t("cancel")}</Button>
       </RecreateSubmit>

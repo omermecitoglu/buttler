@@ -5,6 +5,7 @@ import { useState } from "react";
 import RecreateSubmit from "~/components/services/RecreateSubmit";
 import SharedVariablesRepeater, { type SharedVariableItem } from "~/components/services/SharedVariablesRepeater";
 import Form from "~/components/ui/form";
+import PendingFieldset from "~/components/ui/pending-fieldset";
 import type { SharedVariableSource } from "~/core/shared-variables";
 import type { FormAction } from "@omer-x/next-form-actions";
 
@@ -26,16 +27,6 @@ const SharedVariablesForm = ({ action, variables, source, canRecreate }: SharedV
     uid: variable.id,
   })));
   const [recreate, setRecreate] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-
-  const handleAction: typeof action = async (state, formData) => {
-    setIsSaving(true);
-    try {
-      return await action(state, formData);
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   const messages = {
     saved: t("messages.saved"),
@@ -47,13 +38,15 @@ const SharedVariablesForm = ({ action, variables, source, canRecreate }: SharedV
   };
 
   return (
-    <Form action={handleAction} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
+    <Form action={action} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
       <input
         type="hidden"
         name="variables"
         value={JSON.stringify(items.map(({ id, key, template }) => ({ id, key: key.trim(), template })))}
       />
-      <SharedVariablesRepeater items={items} onChange={setItems} source={source} disabled={isSaving} />
+      <PendingFieldset>
+        <SharedVariablesRepeater items={items} onChange={setItems} source={source} />
+      </PendingFieldset>
       <RecreateSubmit
         options={canRecreate ? [{
           name: "recreate",
@@ -62,8 +55,8 @@ const SharedVariablesForm = ({ action, variables, source, canRecreate }: SharedV
           onChange: setRecreate,
         }] : []}
         help={tRecreate(canRecreate && recreate ? "linkedHelp.now" : "linkedHelp.later")}
-        submitLabel={isSaving ? t("saving") : t("save")}
-        isSaving={isSaving}
+        submitLabel={t("save")}
+        pendingLabel={t("saving")}
       />
     </Form>
   );

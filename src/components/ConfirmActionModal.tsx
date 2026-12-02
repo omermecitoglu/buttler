@@ -9,6 +9,7 @@ import RecreateSubmit from "~/components/services/RecreateSubmit";
 import Button from "~/components/ui/button";
 import DisabledReason from "~/components/ui/disabled-reason";
 import Form from "~/components/ui/form";
+import PendingFieldset from "~/components/ui/pending-fieldset";
 import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 
 type DefaultTrigger = {
@@ -29,8 +30,8 @@ type CustomTrigger = {
   disabledReason?: never,
 };
 
-export type ConfirmActionModalProps<Data> = (DefaultTrigger | CustomTrigger) & {
-  action: FormAction<Data>,
+export type ConfirmActionModalProps = (DefaultTrigger | CustomTrigger) & {
+  action: FormAction<unknown>,
   messages: Record<string, string>,
   title: string,
   description: ReactNode,
@@ -39,13 +40,13 @@ export type ConfirmActionModalProps<Data> = (DefaultTrigger | CustomTrigger) & {
   /** Checkboxes that recreate containers after the action, sent with "on" when they are checked */
   recreateOptions?: { name: string, label: string }[],
   /** Sees the result before the modal is closed, e.g. when the item is gone with it */
-  onResult?: (result: FormActionState<Data>) => void,
+  onResult?: (result: FormActionState<unknown>) => void,
   /** Extra fields of the form, after the description. They are disabled while the action runs. */
   children?: ReactNode,
 };
 
 /** A button that asks for a confirmation in a modal before it runs a destructive action */
-const ConfirmActionModal = <Data,>({
+const ConfirmActionModal = ({
   action,
   messages,
   buttonLabel,
@@ -59,10 +60,9 @@ const ConfirmActionModal = <Data,>({
   disabledReason,
   trigger,
   children,
-}: ConfirmActionModalProps<Data>) => {
+}: ConfirmActionModalProps) => {
   const t = useTranslations("Confirm");
   const [open, setOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [checked, setChecked] = useState<string[]>([]);
   const close = () => setOpen(false);
 
@@ -71,16 +71,9 @@ const ConfirmActionModal = <Data,>({
     if (next) setChecked([]);
   };
 
-  const handleAction: typeof action = async (state, formData) => {
-    setIsSubmitting(true);
-    try {
-      const result = await action(state, formData);
-      onResult?.(result);
-      if (result.status === "success") close();
-      return result;
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleResult = (result: FormActionState<unknown>) => {
+    onResult?.(result);
+    if (result.status === "success") close();
   };
 
   return (
@@ -114,9 +107,9 @@ const ConfirmActionModal = <Data,>({
             </Button>
           </div>
           <div className="overflow-y-auto p-6">
-            <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-6">
+            <Form action={action} messages={messages} onResult={handleResult} className="flex w-full flex-col items-stretch gap-6">
               <p className="text-sm break-words text-slate-300">{description}</p>
-              {children && <fieldset disabled={isSubmitting} className="contents">{children}</fieldset>}
+              {children && <PendingFieldset>{children}</PendingFieldset>}
               <RecreateSubmit
                 options={recreateOptions.map(option => ({
                   ...option,
@@ -125,9 +118,9 @@ const ConfirmActionModal = <Data,>({
                     ? [...checked, option.name]
                     : checked.filter(name => name !== option.name)),
                 }))}
-                submitLabel={isSubmitting ? submittingLabel : submitLabel}
+                submitLabel={submitLabel}
+                pendingLabel={submittingLabel}
                 submitProps={{ variant: "danger" }}
-                isSaving={isSubmitting}
               >
                 <Button type="button" variant="ghost" size="sm" onClick={close}>{t("cancel")}</Button>
               </RecreateSubmit>

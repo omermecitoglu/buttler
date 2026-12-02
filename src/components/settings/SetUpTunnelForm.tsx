@@ -2,35 +2,26 @@
 
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
 import Label from "~/components/ui/label";
 import Select from "~/components/ui/select";
+import SubmitButton from "~/components/ui/submit-button";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type SetUpTunnelFormProps<Data> = {
-  action: FormAction<Data>,
+export type SetUpTunnelFormProps = {
+  action: FormAction<unknown>,
   accounts: { id: string, name: string }[],
 };
 
-const SetUpTunnelForm = <Data,>({ action, accounts }: SetUpTunnelFormProps<Data>) => {
+const SetUpTunnelForm = ({ action, accounts }: SetUpTunnelFormProps) => {
   const t = useTranslations("SettingsPage.cloudflare");
   const id = useId();
   const [accountId, setAccountId] = useState(accounts[0].id);
-  const [isSettingUp, setIsSettingUp] = useState(false);
-
-  const handleAction: typeof action = async (state, formData) => {
-    formData.set("accountId", accountId);
-    setIsSettingUp(true);
-    try {
-      return await action(state, formData);
-    } finally {
-      setIsSettingUp(false);
-    }
-  };
 
   return (
-    <Form action={handleAction} messages={{ setup_failed: t("messages.setup_failed") }} className="gap-3">
+    <Form action={action} messages={{ setup_failed: t("messages.setup_failed") }} className="gap-3">
+      {/* The select is only shown when there are several accounts */}
+      <input type="hidden" name="accountId" value={accountId} />
       {accounts.length > 1 && (
         <div className="space-y-1.5">
           <Label htmlFor={id}>{t("tunnel.account")}</Label>
@@ -39,9 +30,9 @@ const SetUpTunnelForm = <Data,>({ action, accounts }: SetUpTunnelFormProps<Data>
           </Select>
         </div>
       )}
-      <Button type="submit" variant="primary" size="md" pending={isSettingUp}>
-        {isSettingUp ? t("tunnel.settingUp") : t("tunnel.setUp")}
-      </Button>
+      <SubmitButton variant="primary" size="md" pendingChildren={t("tunnel.settingUp")}>
+        {t("tunnel.setUp")}
+      </SubmitButton>
     </Form>
   );
 };
