@@ -5,9 +5,10 @@ import { useId, useState } from "react";
 import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
 import Label from "~/components/ui/label";
+import type { FormAction } from "@omer-x/next-form-actions";
 
 export type SystemServicesFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+  action: FormAction<"saved">,
   show: boolean,
 };
 
@@ -20,7 +21,7 @@ const SystemServicesForm = ({ action, show: savedShow }: SystemServicesFormProps
   // React resets the form after an action, which unchecks the checkbox without updating its state
   const [submitCount, setSubmitCount] = useState(0);
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     setIsSaving(true);
     try {
       return await action(state, formData);
@@ -35,7 +36,7 @@ const SystemServicesForm = ({ action, show: savedShow }: SystemServicesFormProps
   };
 
   return (
-    <Form action={handleAction} messages={messages} className="w-full">
+    <Form action={handleAction} messages={messages} successMessage={data => messages[data]} className="w-full">
       {/* The checkbox may show a reset state until it is mounted again, so the value comes from the state */}
       {show && <input type="hidden" name="show" value="on" />}
       <div className="flex items-start gap-2">

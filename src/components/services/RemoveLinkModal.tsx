@@ -1,20 +1,21 @@
 "use client";
 
-import { Toast } from "@base-ui/react/toast";
+import { useToast } from "@omer-x/tailwind-ui-kit/feedback";
 import { useTranslations } from "next-intl";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type RemoveLinkModalProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type RemoveLinkModalProps<Data> = {
+  action: FormAction<Data>,
   /** Name of the service on the other side */
   name: string,
   /** The running services that inherit variables through the link, which keep them until they are recreated */
   inheritors: string[],
 };
 
-const RemoveLinkModal = ({ action, name, inheritors }: RemoveLinkModalProps) => {
+const RemoveLinkModal = <Data,>({ action, name, inheritors }: RemoveLinkModalProps<Data>) => {
   const t = useTranslations("ServicePage.links");
-  const toastManager = Toast.useToastManager();
+  const toastManager = useToast();
 
   return (
     <ConfirmActionModal
@@ -34,7 +35,7 @@ const RemoveLinkModal = ({ action, name, inheritors }: RemoveLinkModalProps) => 
         : []}
       onResult={result => {
         // The link is gone with this modal, so the message can't be shown in it
-        if (result["[error]"] === "recreate_failed") {
+        if (result.status === "failure" && result.message?.text === "recreate_failed") {
           toastManager.add({ description: t("messages.recreate_failed"), type: "error", priority: "high" });
         }
       }}

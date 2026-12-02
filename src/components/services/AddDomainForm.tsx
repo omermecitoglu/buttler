@@ -9,14 +9,15 @@ import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type AddDomainFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type AddDomainFormProps<Data> = {
+  action: FormAction<Data>,
   zones: HostnameFieldsProps["zones"],
   defaultPort?: number,
 };
 
-const AddDomainForm = ({ action, zones, defaultPort }: AddDomainFormProps) => {
+const AddDomainForm = <Data,>({ action, zones, defaultPort }: AddDomainFormProps<Data>) => {
   const t = useTranslations("ServicePage.settings.domains");
   const idPrefix = useId();
   // Uncontrolled inputs are reset when the action fails
@@ -25,19 +26,18 @@ const AddDomainForm = ({ action, zones, defaultPort }: AddDomainFormProps) => {
   const [port, setPort] = useState(defaultPort?.toString() ?? "");
   const [isAdding, setIsAdding] = useState(false);
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     formData.set("zoneId", zoneId);
     setIsAdding(true);
     try {
       const result = await action(state, formData);
-      if (Object.keys(result).length === 0) setSubdomain("");
+      if (result.status === "success") setSubdomain("");
       return result;
     } finally {
       setIsAdding(false);
     }
   };
 
-  // Validation errors are in upper case
   const messages = {
     add_failed: t("messages.add_failed"),
     connect_failed: t("messages.connect_failed"),
@@ -45,7 +45,7 @@ const AddDomainForm = ({ action, zones, defaultPort }: AddDomainFormProps) => {
     hostname_taken: t("messages.hostname_taken"),
     reload_failed: t("messages.reload_failed"),
     zone_unavailable: t("messages.zone_unavailable"),
-    INVALID_PORT: t("messages.invalid_port"),
+    invalid_port: t("messages.invalid_port"),
   };
 
   return (

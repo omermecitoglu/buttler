@@ -1,36 +1,65 @@
-import { BaseForm } from "@omer-x/tailwind-ui-kit/form";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
-import type { ComponentProps } from "react";
+"use client";
 
-export type FormProps = ComponentProps<typeof BaseForm>;
+import { BaseForm, useFormMessages } from "@omer-x/tailwind-ui-kit/form";
+import { cn } from "cn";
+import { type ComponentProps, useState } from "react";
 
-const Form = ({
+export type FormProps<Data> = Omit<ComponentProps<typeof BaseForm<Data>>, "formatMessage"> & {
+  /** Display texts of the error codes, a code without one is shown as it is */
+  messages?: Record<string, string>,
+  /** Shown after a successful submission, until the next one */
+  successMessage?: (data: Data) => string | undefined,
+};
+
+const FormAlerts = () => {
+  const { messages } = useFormMessages();
+  return messages.map(message => (
+    <div
+      key={message.key}
+      role="alert"
+      data-type={message.type}
+      className={cn(
+        "w-full flex items-start gap-3 rounded-md border px-4 py-3 text-sm",
+        "data-[type=error]:border-rose-500/20 data-[type=error]:bg-rose-500/10 data-[type=error]:text-rose-400",
+        "data-[type=warning]:border-amber-500/20 data-[type=warning]:bg-amber-500/10 data-[type=warning]:text-amber-400",
+      )}
+    >
+      {message.text}
+    </div>
+  ));
+};
+
+const Form = <Data,>({
+  messages,
+  successMessage,
+  onResult,
   className,
   children,
   ...otherProps
-}: FormProps) => (
-  <BaseForm
-    {...otherProps}
-    className={cn("grid justify-items-start gap-6", className)}
-    renderMessages={(
-      <div
-        className={cn(
-          "w-full flex items-start gap-3 rounded-md px-4 py-3 text-sm",
-          "data-[message-type=default]:bg-slate-800 data-[message-type=default]:text-slate-200",
-          "data-[message-type=error]:border data-[message-type=error]:border-rose-500/20",
-          "data-[message-type=error]:bg-rose-500/10 data-[message-type=error]:text-rose-400",
-          "data-[message-type=info]:border data-[message-type=info]:border-sky-500/20",
-          "data-[message-type=info]:bg-sky-500/10 data-[message-type=info]:text-sky-400",
-          "data-[message-type=success]:border data-[message-type=success]:border-emerald-500/20",
-          "data-[message-type=success]:bg-emerald-500/10 data-[message-type=success]:text-emerald-400",
-          "data-[message-type=warning]:border data-[message-type=warning]:border-amber-500/20",
-          "data-[message-type=warning]:bg-amber-500/10 data-[message-type=warning]:text-amber-400",
-        )}
-      />
-    )}
-  >
-    {children}
-  </BaseForm>
-);
+}: FormProps<Data>) => {
+  const [success, setSuccess] = useState<string>();
+  return (
+    <BaseForm
+      {...otherProps}
+      formatMessage={code => messages?.[code] ?? code}
+      onResult={result => {
+        setSuccess(result.status === "success" ? successMessage?.(result.data) : undefined);
+        onResult?.(result);
+      }}
+      className={cn("grid justify-items-start gap-6", className)}
+    >
+      <FormAlerts />
+      {success && (
+        <div
+          role="status"
+          className="w-full flex items-start gap-3 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400"
+        >
+          {success}
+        </div>
+      )}
+      {children}
+    </BaseForm>
+  );
+};
 
 export default Form;

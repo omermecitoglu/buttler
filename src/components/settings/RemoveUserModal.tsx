@@ -2,13 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type RemoveUserModalProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type RemoveUserModalProps<Data> = {
+  action: FormAction<Data>,
   login: string,
 };
 
-const RemoveUserModal = ({ action, login }: RemoveUserModalProps) => {
+const RemoveUserModal = <Data,>({ action, login }: RemoveUserModalProps<Data>) => {
   const t = useTranslations("SettingsPage.users");
 
   return (

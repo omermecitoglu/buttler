@@ -6,9 +6,10 @@ import InternetAccessChoice from "~/components/services/InternetAccessChoice";
 import RecreateSubmit, { getRecreateHelpKey } from "~/components/services/RecreateSubmit";
 import Form from "~/components/ui/form";
 import type { ContainerState } from "~/utils/containerState";
+import type { FormAction } from "@omer-x/next-form-actions";
 
 export type InternetAccessFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+  action: FormAction<"saved" | "recreated">,
   hasInternetAccess: boolean,
   containerState: ContainerState,
 };
@@ -22,7 +23,7 @@ const InternetAccessForm = ({ action, hasInternetAccess, containerState }: Inter
   const [isSaving, setIsSaving] = useState(false);
   const canRecreate = containerState === "running";
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     setIsSaving(true);
     try {
       return await action(state, formData);
@@ -40,7 +41,7 @@ const InternetAccessForm = ({ action, hasInternetAccess, containerState }: Inter
   };
 
   return (
-    <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-4">
+    <Form action={handleAction} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
       <InternetAccessChoice value={internetAccess} onChange={setInternetAccess} disabled={isSaving} />
       <RecreateSubmit
         options={canRecreate ? [{

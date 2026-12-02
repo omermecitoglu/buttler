@@ -1,6 +1,5 @@
 "use client";
 
-import { Toast } from "@base-ui/react/toast";
 import { faCloudArrowDown } from "@fortawesome/free-solid-svg-icons/faCloudArrowDown";
 import { faHammer } from "@fortawesome/free-solid-svg-icons/faHammer";
 import { faPlay } from "@fortawesome/free-solid-svg-icons/faPlay";
@@ -8,6 +7,7 @@ import { faRotateRight } from "@fortawesome/free-solid-svg-icons/faRotateRight";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { faStop } from "@fortawesome/free-solid-svg-icons/faStop";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useToast } from "@omer-x/tailwind-ui-kit/feedback";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useTransition } from "react";
 import { redeployService, restartService, startService, stopService, triggerBuild } from "~/actions/service";
@@ -48,7 +48,7 @@ const ServiceActions = ({
 }: ServiceActionsProps) => {
   const t = useTranslations("DashboardPage.service.actions");
   const router = useRouter();
-  const toastManager = Toast.useToastManager();
+  const toastManager = useToast();
   const [isPending, startTransition] = useTransition();
   // Falls back to null with the refreshed status, when the action is completed
   const [pendingAction, setPendingAction] = useOptimistic<ServiceActionName | null>(null);
@@ -98,7 +98,7 @@ const ServiceActions = ({
             action={() => {
               // The toast shows the progress, so the modal is closed right away
               run("stop");
-              return Promise.resolve({});
+              return Promise.resolve({ status: "success", data: undefined } as const);
             }}
             messages={{}}
             trigger={open => (

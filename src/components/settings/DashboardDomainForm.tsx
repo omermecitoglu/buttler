@@ -6,14 +6,15 @@ import HostnameFields, { type HostnameFieldsProps } from "~/components/domains/H
 import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
 import { findZone, getSubdomain, joinHostname, normalizeHostname } from "~/core/domains";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type DashboardDomainFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type DashboardDomainFormProps<Data> = {
+  action: FormAction<Data>,
   zones: HostnameFieldsProps["zones"],
   currentHostname: string | null,
 };
 
-const DashboardDomainForm = ({ action, zones, currentHostname }: DashboardDomainFormProps) => {
+const DashboardDomainForm = <Data,>({ action, zones, currentHostname }: DashboardDomainFormProps<Data>) => {
   const t = useTranslations("SettingsPage.domain");
   const currentZone = currentHostname === null ? undefined : findZone(currentHostname, zones);
   // Uncontrolled inputs are reset when the action fails
@@ -22,7 +23,7 @@ const DashboardDomainForm = ({ action, zones, currentHostname }: DashboardDomain
   const [zoneId, setZoneId] = useState((currentZone ?? zones[0]).id);
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     formData.set("zoneId", zoneId);
     setIsSaving(true);
     try {

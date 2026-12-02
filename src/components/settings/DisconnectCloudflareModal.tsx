@@ -2,14 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type DisconnectCloudflareModalProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type DisconnectCloudflareModalProps<Data> = {
+  action: FormAction<Data>,
   /** Disconnecting deletes the tunnel that carries this page */
   isThroughTunnel: boolean,
 };
 
-const DisconnectCloudflareModal = ({ action, isThroughTunnel }: DisconnectCloudflareModalProps) => {
+const DisconnectCloudflareModal = <Data,>({ action, isThroughTunnel }: DisconnectCloudflareModalProps<Data>) => {
   const t = useTranslations("SettingsPage.cloudflare");
   const tSettings = useTranslations("SettingsPage");
 

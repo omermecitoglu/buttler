@@ -6,19 +6,20 @@ import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
 import Label from "~/components/ui/label";
 import Select from "~/components/ui/select";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type SetUpTunnelFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type SetUpTunnelFormProps<Data> = {
+  action: FormAction<Data>,
   accounts: { id: string, name: string }[],
 };
 
-const SetUpTunnelForm = ({ action, accounts }: SetUpTunnelFormProps) => {
+const SetUpTunnelForm = <Data,>({ action, accounts }: SetUpTunnelFormProps<Data>) => {
   const t = useTranslations("SettingsPage.cloudflare");
   const id = useId();
   const [accountId, setAccountId] = useState(accounts[0].id);
   const [isSettingUp, setIsSettingUp] = useState(false);
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     formData.set("accountId", accountId);
     setIsSettingUp(true);
     try {

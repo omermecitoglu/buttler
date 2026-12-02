@@ -7,9 +7,10 @@ import Form from "~/components/ui/form";
 import Label from "~/components/ui/label";
 import { DEVICE_KINDS, type DeviceKind } from "~/core/devices";
 import type { ContainerState } from "~/utils/containerState";
+import type { FormAction } from "@omer-x/next-form-actions";
 
 export type DevicesFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+  action: FormAction<"saved" | "recreated">,
   devices: DeviceKind[],
   containerState: ContainerState,
 };
@@ -24,7 +25,7 @@ const DevicesForm = ({ action, devices, containerState }: DevicesFormProps) => {
   const [isSaving, setIsSaving] = useState(false);
   const canRecreate = containerState === "running";
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     setIsSaving(true);
     try {
       return await action(state, formData);
@@ -50,7 +51,7 @@ const DevicesForm = ({ action, devices, containerState }: DevicesFormProps) => {
   };
 
   return (
-    <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-4">
+    <Form action={handleAction} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
       <input type="hidden" name="devices" value={JSON.stringify(DEVICE_KINDS.filter(kind => selected.includes(kind)))} />
       {DEVICE_KINDS.map(kind => (
         <div key={kind} className="flex items-start gap-2">

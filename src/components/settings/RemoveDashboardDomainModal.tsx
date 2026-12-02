@@ -6,15 +6,16 @@ import { useTranslations } from "next-intl";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
 import Button from "~/components/ui/button";
 import DisabledReason from "~/components/ui/disabled-reason";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type RemoveDashboardDomainModalProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type RemoveDashboardDomainModalProps<Data> = {
+  action: FormAction<Data>,
   hostname: string,
   /** This page is opened at the domain, so removing it cuts the connection */
   isThroughTunnel: boolean,
 };
 
-const RemoveDashboardDomainModal = ({ action, hostname, isThroughTunnel }: RemoveDashboardDomainModalProps) => {
+const RemoveDashboardDomainModal = <Data,>({ action, hostname, isThroughTunnel }: RemoveDashboardDomainModalProps<Data>) => {
   const t = useTranslations("SettingsPage.domain");
   const tSettings = useTranslations("SettingsPage");
 

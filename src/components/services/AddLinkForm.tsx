@@ -8,19 +8,20 @@ import Button from "~/components/ui/button";
 import Form from "~/components/ui/form";
 import Label from "~/components/ui/label";
 import Select from "~/components/ui/select";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type AddLinkFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type AddLinkFormProps<Data> = {
+  action: FormAction<Data>,
   /** The services that can be linked, at least one */
   services: { id: string, name: string }[],
 };
 
-const AddLinkForm = ({ action, services }: AddLinkFormProps) => {
+const AddLinkForm = <Data,>({ action, services }: AddLinkFormProps<Data>) => {
   const t = useTranslations("ServicePage.links");
   const idPrefix = useId();
   const [isAdding, setIsAdding] = useState(false);
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     setIsAdding(true);
     try {
       return await action(state, formData);

@@ -7,6 +7,7 @@ import Form from "~/components/ui/form";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
 import type { ContainerState } from "~/utils/containerState";
+import type { FormAction } from "@omer-x/next-form-actions";
 
 export type LinkInheritanceItem = {
   linkId: string,
@@ -23,7 +24,7 @@ export type LinkInheritanceItem = {
 };
 
 export type LinksInheritanceFormProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+  action: FormAction<"saved" | "recreated">,
   links: LinkInheritanceItem[],
   /** Names that the service inherits through the links that can't be changed */
   takenNames: string[],
@@ -76,7 +77,7 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
     setStates({ ...states, [linkId]: { ...state, ...change } });
   };
 
-  const handleAction = async (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = async (state, formData) => {
     setIsSaving(true);
     try {
       return await action(state, formData);
@@ -91,7 +92,7 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
     update_failed: t("messages.update_failed"),
     recreate_failed: t("messages.recreate_failed"),
     duplicate_names: t("messages.duplicate_names"),
-    INVALID_LINKS: t("messages.invalid_links"),
+    invalid_links: t("messages.invalid_links"),
   };
 
   const renderInheritance = ({ linkId, inheritance, state }: typeof editable[number]) => {
@@ -163,7 +164,7 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
         })}
       </ul>
       {hasFields && (
-        <Form action={handleAction} messages={messages} className="flex w-full flex-col items-stretch gap-4">
+        <Form action={handleAction} messages={messages} successMessage={data => messages[data]} className="flex w-full flex-col items-stretch gap-4">
           <input
             type="hidden"
             name="links"

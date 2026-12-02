@@ -3,16 +3,17 @@
 import { useTranslations } from "next-intl";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
 import Button from "~/components/ui/button";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type DeployBuildModalProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type DeployBuildModalProps<Data> = {
+  action: FormAction<Data>,
   /** Name of the service */
   name: string,
   commit: string,
 };
 
 /** Deploys an earlier build without building it again, after a confirmation */
-const DeployBuildModal = ({ action, name, commit }: DeployBuildModalProps) => {
+const DeployBuildModal = <Data,>({ action, name, commit }: DeployBuildModalProps<Data>) => {
   const t = useTranslations("ServicePage.builds");
 
   return (

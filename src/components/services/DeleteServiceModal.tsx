@@ -8,9 +8,10 @@ import ConfirmActionModal from "~/components/ConfirmActionModal";
 import Button from "~/components/ui/button";
 import Label from "~/components/ui/label";
 import type { ServiceVolume } from "~/data/services";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type DeleteServiceModalProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type DeleteServiceModalProps<Data> = {
+  action: FormAction<Data>,
   volumes: ServiceVolume[],
   /** The running services that inherit its variables, which keep them until they are recreated */
   inheritors: string[],
@@ -18,11 +19,11 @@ export type DeleteServiceModalProps = {
   disabled: boolean,
 };
 
-const DeleteServiceModal = ({ action, volumes, inheritors, name, disabled }: DeleteServiceModalProps) => {
+const DeleteServiceModal = <Data,>({ action, volumes, inheritors, name, disabled }: DeleteServiceModalProps<Data>) => {
   const t = useTranslations("ServicePage.delete");
   const idPrefix = useId();
 
-  const handleAction = (state: unknown, formData: FormData) => {
+  const handleAction: typeof action = (state, formData) => {
     // Read from the form, because it's reset after a failure. What is submitted must be what is seen.
     formData.set("volumes", JSON.stringify(formData.getAll("chosenVolume")));
     return action(state, formData);

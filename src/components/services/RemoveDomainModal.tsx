@@ -2,13 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
+import type { FormAction } from "@omer-x/next-form-actions";
 
-export type RemoveDomainModalProps = {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+export type RemoveDomainModalProps<Data> = {
+  action: FormAction<Data>,
   hostname: string,
 };
 
-const RemoveDomainModal = ({ action, hostname }: RemoveDomainModalProps) => {
+const RemoveDomainModal = <Data,>({ action, hostname }: RemoveDomainModalProps<Data>) => {
   const t = useTranslations("ServicePage.settings.domains");
 
   return (
