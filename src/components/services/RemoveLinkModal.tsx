@@ -5,15 +5,15 @@ import { useTranslations } from "next-intl";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type RemoveLinkModalProps<Data> = {
-  action: FormAction<Data>,
+export type RemoveLinkModalProps = {
+  action: FormAction<unknown>,
   /** Name of the service on the other side */
   name: string,
   /** The running services that inherit variables through the link, which keep them until they are recreated */
   inheritors: string[],
 };
 
-const RemoveLinkModal = <Data,>({ action, name, inheritors }: RemoveLinkModalProps<Data>) => {
+const RemoveLinkModal = ({ action, name, inheritors }: RemoveLinkModalProps) => {
   const t = useTranslations("ServicePage.links");
   const toastManager = useToast();
 

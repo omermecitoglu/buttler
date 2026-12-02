@@ -5,15 +5,15 @@ import ConfirmActionModal from "~/components/ConfirmActionModal";
 import Button from "~/components/ui/button";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type TakeOverDomainModalProps<Data> = {
-  action: FormAction<Data>,
+export type TakeOverDomainModalProps = {
+  action: FormAction<unknown>,
   hostname: string,
   /** The DNS records that are replaced */
   records: string,
 };
 
 /** Replaces the DNS records that Buttler didn't create, after a confirmation. The result is in the status of the domain. */
-const TakeOverDomainModal = <Data,>({ action, hostname, records }: TakeOverDomainModalProps<Data>) => {
+const TakeOverDomainModal = ({ action, hostname, records }: TakeOverDomainModalProps) => {
   const t = useTranslations("Domains");
 
   return (

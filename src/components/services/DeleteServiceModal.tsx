@@ -10,8 +10,8 @@ import Label from "~/components/ui/label";
 import type { ServiceVolume } from "~/data/services";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type DeleteServiceModalProps<Data> = {
-  action: FormAction<Data>,
+export type DeleteServiceModalProps = {
+  action: FormAction<unknown>,
   volumes: ServiceVolume[],
   /** The running services that inherit its variables, which keep them until they are recreated */
   inheritors: string[],
@@ -19,7 +19,7 @@ export type DeleteServiceModalProps<Data> = {
   disabled: boolean,
 };
 
-const DeleteServiceModal = <Data,>({ action, volumes, inheritors, name, disabled }: DeleteServiceModalProps<Data>) => {
+const DeleteServiceModal = ({ action, volumes, inheritors, name, disabled }: DeleteServiceModalProps) => {
   const t = useTranslations("ServicePage.delete");
   const idPrefix = useId();
 
