@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { idle, success } from "~/utils/formResults";
 import { retryDomainAction } from "./setup";
 
 const mocks = vi.hoisted(() => ({
@@ -17,7 +18,7 @@ vi.mock("~/core/cloudflare/tunnel", () => ({ provisionTunnel: mocks.provisionTun
 vi.mock("~/core/nginx", () => ({ provisionReverseProxy: mocks.provisionReverseProxy }));
 
 function retry() {
-  return retryDomainAction({}, new FormData());
+  return retryDomainAction(idle, new FormData());
 }
 
 describe("retryDomainAction", () => {
@@ -27,7 +28,7 @@ describe("retryDomainAction", () => {
   });
 
   it("should repair everything that the domain needs", async () => {
-    expect(await retry()).toEqual({});
+    expect(await retry()).toEqual(success());
     expect(mocks.provisionTunnel).toHaveBeenCalledAfter(mocks.provisionReverseProxy);
     expect(mocks.syncDomains).toHaveBeenCalledAfter(mocks.provisionTunnel);
     expect(mocks.syncDomains).toHaveBeenCalledWith({ verify: true });
@@ -37,7 +38,7 @@ describe("retryDomainAction", () => {
   it("should try the rest if something fails", async () => {
     mocks.provisionReverseProxy.mockRejectedValue(new Error("no docker"));
     mocks.provisionTunnel.mockRejectedValue(new Error("no docker"));
-    expect(await retry()).toEqual({});
+    expect(await retry()).toEqual(success());
     expect(mocks.syncDomains).toHaveBeenCalledTimes(1);
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
   });

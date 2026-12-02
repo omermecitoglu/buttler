@@ -27,10 +27,10 @@ function updateInheritedTags() {
 }
 
 async function recreate(serviceIds: string[]) {
-  if (serviceIds.length === 0) return displayMessage("success", "saved");
+  if (serviceIds.length === 0) return "saved" as const;
   try {
     const failed = await recreateRunningServices(serviceIds);
-    return failed.length > 0 ? displayMessage("error", "recreate_failed") : displayMessage("success", "recreated");
+    return failed.length > 0 ? displayMessage("error", "recreate_failed") : "recreated" as const;
   } finally {
     refresh();
   }
@@ -47,7 +47,7 @@ export const saveSharedVariablesAction = defineFormAction({
     // Recreates the running services that inherit them, otherwise they get the change when they are created again
     recreate: z.literal("on").optional(),
   }),
-  action: input => async (serviceId: ServiceDTO["id"]): Promise<Record<string, string>> => {
+  action: input => async (serviceId: ServiceDTO["id"]) => {
     const { variables } = input;
     const service = await getService(db, serviceId);
     if (!service || service.type === "system") return displayMessage("error", "save_failed");
@@ -82,7 +82,7 @@ export const updateLinksInheritanceAction = defineFormAction({
     }))),
     recreate: z.literal("on").optional(),
   }),
-  action: input => async (serviceId: ServiceDTO["id"]): Promise<Record<string, string>> => {
+  action: input => async (serviceId: ServiceDTO["id"]) => {
     const serviceLinks = await getServiceLinks(db, serviceId);
     const links = input.links.map(({ linkId }) => serviceLinks.find(({ id }) => id === linkId));
     if (links.some(link => !link)) return displayMessage("error", "update_failed");

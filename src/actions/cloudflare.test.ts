@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failure, idle, success } from "~/utils/formResults";
 import { connectCloudflareAction, disconnectCloudflareAction, setUpTunnelAction } from "./cloudflare";
 
 const mocks = vi.hoisted(() => ({
@@ -43,7 +44,7 @@ vi.mock("~/core/cloudflare/tunnel", () => ({
 function setUp(accountId: string) {
   const formData = new FormData();
   formData.set("accountId", accountId);
-  return setUpTunnelAction({}, formData);
+  return setUpTunnelAction(idle, formData);
 }
 
 describe("Cloudflare actions", () => {
@@ -59,13 +60,13 @@ describe("Cloudflare actions", () => {
   });
 
   it("should make the domains reachable after the tunnel is set up", async () => {
-    expect(await setUp("acc")).toEqual({});
+    expect(await setUp("acc")).toEqual(success());
     expect(mocks.syncDomains).toHaveBeenCalledWith({ verify: true });
     expect(mocks.syncDomains).toHaveBeenCalledAfter(mocks.setUpTunnel);
   });
 
   it("should remember the authorization in the session before leaving", async () => {
-    const error = await connectCloudflareAction({}, new FormData()).catch((reason: unknown) => reason);
+    const error = await connectCloudflareAction(idle, new FormData()).catch((reason: unknown) => reason);
     const url = new URL((error as Error).message.replace("redirect ", ""));
     expect(url.hostname).toBe("dash.cloudflare.com");
     expect(session.cloudflare).toEqual({
@@ -77,49 +78,49 @@ describe("Cloudflare actions", () => {
   });
 
   it("should disconnect", async () => {
-    expect(await disconnectCloudflareAction({}, new FormData())).toEqual({});
+    expect(await disconnectCloudflareAction(idle, new FormData())).toEqual(success());
     expect(mocks.disconnectCloudflare).toHaveBeenCalledTimes(1);
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("should delete the tunnel before disconnecting", async () => {
-    await disconnectCloudflareAction({}, new FormData());
+    await disconnectCloudflareAction(idle, new FormData());
     expect(mocks.removeTunnel).toHaveBeenCalledBefore(mocks.disconnectCloudflare);
   });
 
   it("should stay connected if the tunnel can't be deleted", async () => {
     mocks.removeTunnel.mockRejectedValue(new Error("offline"));
-    expect(await disconnectCloudflareAction({}, new FormData())).toEqual({ "[error]": "disconnect_failed" });
+    expect(await disconnectCloudflareAction(idle, new FormData())).toEqual(failure("disconnect_failed"));
     expect(mocks.disconnectCloudflare).not.toHaveBeenCalled();
   });
 
   it("should set the tunnel up", async () => {
-    expect(await setUp("acc")).toEqual({});
+    expect(await setUp("acc")).toEqual(success());
     expect(mocks.setUpTunnel).toHaveBeenCalledWith("acc");
     expect(mocks.updateTag).toHaveBeenCalledWith("getAllServices()");
   });
 
   it("should only use the accounts that were chosen", async () => {
-    expect(await setUp("other")).toEqual({ "[error]": "setup_failed" });
+    expect(await setUp("other")).toEqual(failure("setup_failed"));
     expect(mocks.setUpTunnel).not.toHaveBeenCalled();
   });
 
   it("should report that the tunnel can't be set up", async () => {
     mocks.setUpTunnel.mockRejectedValue(new Error("no docker"));
-    expect(await setUp("acc")).toEqual({ "[error]": "setup_failed" });
+    expect(await setUp("acc")).toEqual(failure("setup_failed"));
     expect(mocks.refresh).not.toHaveBeenCalled();
   });
 
   it("should report that it can't be disconnected", async () => {
     mocks.disconnectCloudflare.mockRejectedValue(new Error("offline"));
-    expect(await disconnectCloudflareAction({}, new FormData())).toEqual({ "[error]": "disconnect_failed" });
+    expect(await disconnectCloudflareAction(idle, new FormData())).toEqual(failure("disconnect_failed"));
     expect(mocks.refresh).not.toHaveBeenCalled();
   });
 
   it("should reject the users who are not the admin", async () => {
     mocks.getAccess.mockResolvedValue("member");
-    await expect(connectCloudflareAction({}, new FormData())).rejects.toThrow("403");
-    await expect(disconnectCloudflareAction({}, new FormData())).rejects.toThrow("403");
+    await expect(connectCloudflareAction(idle, new FormData())).rejects.toThrow("403");
+    await expect(disconnectCloudflareAction(idle, new FormData())).rejects.toThrow("403");
     await expect(setUp("acc")).rejects.toThrow("403");
     expect(session.cloudflare).toBeUndefined();
     expect(mocks.setUpTunnel).not.toHaveBeenCalled();

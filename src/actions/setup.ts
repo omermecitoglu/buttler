@@ -20,11 +20,10 @@ async function logFailure(message: string, promise: Promise<unknown>) {
 export const retryDomainAction = defineFormAction({
   middlewares: [setupMiddleware],
   schema: z.object({}),
-  action: () => async (): Promise<Record<string, string>> => {
+  action: () => async () => {
     await logFailure("Failed to start the reverse proxy:", provisionReverseProxy());
     await logFailure("Failed to start the Cloudflare tunnel:", provisionTunnel());
     await syncDomains({ verify: true });
     refresh();
-    return {};
   },
 });

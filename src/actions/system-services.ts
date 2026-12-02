@@ -1,5 +1,5 @@
 "use server";
-import { defineFormAction, displayMessage } from "@omer-x/next-form-actions";
+import { defineFormAction } from "@omer-x/next-form-actions";
 import { refresh } from "next/cache";
 import z from "zod";
 import db from "~/database";
@@ -11,9 +11,9 @@ export const setShowSystemServicesAction = defineFormAction({
   schema: z.object({
     show: z.literal("on").optional(),
   }),
-  action: ({ show }) => async (): Promise<Record<string, string>> => {
+  action: ({ show }) => async () => {
     await setShowSystemServices(db, show === "on");
     refresh();
-    return displayMessage("success", "saved");
+    return "saved" as const;
   },
 });

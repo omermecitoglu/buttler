@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failure, idle, success } from "~/utils/formResults";
 import { addUserAction, removeUserAction } from "./user";
 
 const mocks = vi.hoisted(() => ({
@@ -34,7 +35,7 @@ const user = { id: 2, login: "octocat", avatar: "https://avatars.githubuserconte
 function add(login: string) {
   const formData = new FormData();
   formData.set("login", login);
-  return addUserAction({}, formData);
+  return addUserAction(idle, formData);
 }
 
 describe("whitelist actions", () => {
@@ -48,7 +49,7 @@ describe("whitelist actions", () => {
   });
 
   it.each(["octocat", "@octocat", "  @octocat "])("should add a user by the handle \"%s\"", async login => {
-    expect(await add(login)).toEqual({});
+    expect(await add(login)).toEqual(success());
     expect(mocks.findUser).toHaveBeenCalledWith("octocat", "token");
     expect(mocks.createUser).toHaveBeenCalledWith({}, user);
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
@@ -56,37 +57,37 @@ describe("whitelist actions", () => {
 
   it("should reject unknown handles", async () => {
     mocks.findUser.mockResolvedValue(null);
-    expect(await add("nobody")).toEqual({ "[error]": "unknown_user" });
+    expect(await add("nobody")).toEqual(failure("unknown_user"));
     expect(mocks.createUser).not.toHaveBeenCalled();
   });
 
   it("should reject duplicates", async () => {
     mocks.createUser.mockResolvedValue(false);
-    expect(await add("OctoCat")).toEqual({ "[error]": "already_added" });
+    expect(await add("OctoCat")).toEqual(failure("already_added"));
   });
 
   it("should report when GitHub is not available", async () => {
     mocks.findUser.mockRejectedValue(new Error("rate limit"));
-    expect(await add("octocat")).toEqual({ "[error]": "github_unreachable" });
+    expect(await add("octocat")).toEqual(failure("github_unreachable"));
     expect(mocks.createUser).not.toHaveBeenCalled();
   });
 
   it("should remove a user", async () => {
-    expect(await removeUserAction(2, {}, new FormData())).toEqual({});
+    expect(await removeUserAction(2, idle, new FormData())).toEqual(success());
     expect(mocks.deleteUser).toHaveBeenCalledWith({}, 2);
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("should report the users that can't be removed", async () => {
     mocks.deleteUser.mockResolvedValue(false);
-    expect(await removeUserAction(1, {}, new FormData())).toEqual({ "[error]": "remove_failed" });
+    expect(await removeUserAction(1, idle, new FormData())).toEqual(failure("remove_failed"));
     expect(mocks.refresh).not.toHaveBeenCalled();
   });
 
   it("should reject the users who are not the admin", async () => {
     mocks.getAccess.mockResolvedValue("member");
     await expect(add("octocat")).rejects.toThrow("403");
-    await expect(removeUserAction(2, {}, new FormData())).rejects.toThrow("403");
+    await expect(removeUserAction(2, idle, new FormData())).rejects.toThrow("403");
     expect(mocks.createUser).not.toHaveBeenCalled();
     expect(mocks.deleteUser).not.toHaveBeenCalled();
   });

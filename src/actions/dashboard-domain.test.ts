@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failure, idle, success } from "~/utils/formResults";
 import { removeDashboardDomainAction, setDashboardDomainAction } from "./dashboard-domain";
 
 const mocks = vi.hoisted(() => ({
@@ -38,11 +39,11 @@ function set(subdomain: string) {
   const formData = new FormData();
   formData.set("subdomain", subdomain);
   formData.set("zoneId", "z");
-  return setDashboardDomainAction({}, formData);
+  return setDashboardDomainAction(idle, formData);
 }
 
 function remove() {
-  return removeDashboardDomainAction({}, new FormData());
+  return removeDashboardDomainAction(idle, new FormData());
 }
 
 describe("dashboard domain actions", () => {
@@ -58,7 +59,7 @@ describe("dashboard domain actions", () => {
   });
 
   it("should set the domain in lowercase and reload Nginx", async () => {
-    expect(await set(" Buttler ")).toEqual({});
+    expect(await set(" Buttler ")).toEqual(success());
     expect(mocks.setDashboardDomain.mock.calls).toEqual([[{}, "buttler.example.com"]]);
     expect(mocks.syncReverseProxyConfig).toHaveBeenCalledTimes(1);
     expect(mocks.syncReverseProxyConfig).toHaveBeenCalledAfter(mocks.setDashboardDomain);
@@ -71,20 +72,20 @@ describe("dashboard domain actions", () => {
     "buttler/",
     "buttler.",
   ])("should reject \"%s\"", async subdomain => {
-    expect(await set(subdomain)).toEqual({ "[error]": "invalid_hostname" });
+    expect(await set(subdomain)).toEqual(failure("invalid_hostname"));
     expect(mocks.setDashboardDomain).not.toHaveBeenCalled();
   });
 
   it("should reject the hostname of a service", async () => {
     mocks.setDashboardDomain.mockReturnValue(false);
-    expect(await set("app")).toEqual({ "[error]": "hostname_taken" });
+    expect(await set("app")).toEqual(failure("hostname_taken"));
     expect(mocks.syncReverseProxyConfig).not.toHaveBeenCalled();
     expect(mocks.refresh).not.toHaveBeenCalled();
   });
 
   it("should not keep a new domain if Nginx can't be reloaded", async () => {
     mocks.syncReverseProxyConfig.mockRejectedValue(new Error("broken"));
-    expect(await set("buttler")).toEqual({ "[error]": "reload_failed" });
+    expect(await set("buttler")).toEqual(failure("reload_failed"));
     expect(mocks.deleteDashboardDomain).toHaveBeenCalledTimes(1);
     expect(mocks.syncReverseProxyConfig).toHaveBeenCalledTimes(2);
     expect(mocks.refresh).not.toHaveBeenCalled();
@@ -93,13 +94,13 @@ describe("dashboard domain actions", () => {
   it("should restore the previous domain if Nginx can't be reloaded", async () => {
     mocks.getDashboardDomain.mockResolvedValue("old.example.com");
     mocks.syncReverseProxyConfig.mockRejectedValue(new Error("broken"));
-    expect(await set("buttler")).toEqual({ "[error]": "reload_failed" });
+    expect(await set("buttler")).toEqual(failure("reload_failed"));
     expect(mocks.setDashboardDomain).toHaveBeenLastCalledWith({}, "old.example.com");
     expect(mocks.deleteDashboardDomain).not.toHaveBeenCalled();
   });
 
   it("should remove the domain and reload Nginx", async () => {
-    expect(await remove()).toEqual({});
+    expect(await remove()).toEqual(success());
     expect(mocks.syncReverseProxyConfig).toHaveBeenCalledTimes(1);
     expect(mocks.syncReverseProxyConfig).toHaveBeenCalledAfter(mocks.deleteDashboardDomain);
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
@@ -107,14 +108,14 @@ describe("dashboard domain actions", () => {
 
   it("should keep the domain if Nginx can't be reloaded without it", async () => {
     mocks.syncReverseProxyConfig.mockRejectedValue(new Error("broken"));
-    expect(await remove()).toEqual({ "[error]": "reload_failed" });
+    expect(await remove()).toEqual(failure("reload_failed"));
     expect(mocks.setDashboardDomain).toHaveBeenCalledWith({}, "buttler.example.com");
     expect(mocks.refresh).not.toHaveBeenCalled();
   });
 
   it("should reject the zones that can't be used", async () => {
     mocks.findDomainZone.mockResolvedValue(undefined);
-    expect(await set("buttler")).toEqual({ "[error]": "zone_unavailable" });
+    expect(await set("buttler")).toEqual(failure("zone_unavailable"));
     expect(mocks.setDashboardDomain).not.toHaveBeenCalled();
   });
 
@@ -141,7 +142,7 @@ describe("dashboard domain actions", () => {
 
   it("should report that there is no domain to remove", async () => {
     mocks.deleteDashboardDomain.mockResolvedValue(undefined);
-    expect(await remove()).toEqual({ "[error]": "remove_failed" });
+    expect(await remove()).toEqual(failure("remove_failed"));
     expect(mocks.syncReverseProxyConfig).not.toHaveBeenCalled();
   });
 

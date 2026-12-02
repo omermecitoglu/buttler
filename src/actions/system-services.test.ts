@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { idle } from "~/utils/formResults";
 import { setShowSystemServicesAction } from "./system-services";
 
 const mocks = vi.hoisted(() => ({
@@ -28,7 +29,7 @@ vi.mock("~/operations/setShowSystemServices", () => ({ default: mocks.setShowSys
 function save(show: boolean) {
   const formData = new FormData();
   if (show) formData.set("show", "on");
-  return setShowSystemServicesAction({}, formData);
+  return setShowSystemServicesAction(idle, formData);
 }
 
 describe("setShowSystemServicesAction", () => {

@@ -34,7 +34,7 @@ export const addDomainAction = defineFormAction({
     zoneId: z.string(),
     port: z.string().transform(Number).refine(isPort, "invalid_port"),
   }),
-  action: ({ subdomain, zoneId, port }) => async (serviceId: ServiceDTO["id"]): Promise<Record<string, string>> => {
+  action: ({ subdomain, zoneId, port }) => async (serviceId: ServiceDTO["id"]) => {
     const service = await getService(db, serviceId);
     if (!service || service.type === "system") return displayMessage("error", "add_failed");
     const zone = await findDomainZone(zoneId);
@@ -66,7 +66,6 @@ export const addDomainAction = defineFormAction({
     // nginx is linked to the services with a domain
     updateTag("getLinksOfService(...)");
     updateTag("getServiceGraph()");
-    return {};
   },
 });
 
@@ -76,7 +75,7 @@ export const removeDomainAction = defineFormAction({
   action: () => async (
     serviceId: ServiceDTO["id"],
     hostname: DomainDTO["hostname"],
-  ): Promise<Record<string, string>> => {
+  ) => {
     const domain = await deleteDomain(db, serviceId, hostname);
     if (!domain) return displayMessage("error", "remove_failed");
     // It's not served anymore even if Cloudflare can't be reached, the rest is tried again later
@@ -102,7 +101,6 @@ export const removeDomainAction = defineFormAction({
     // nginx is linked to the services with a domain
     updateTag("getLinksOfService(...)");
     updateTag("getServiceGraph()");
-    return {};
   },
 });
 
@@ -110,10 +108,9 @@ export const removeDomainAction = defineFormAction({
 export const syncDomainsAction = defineFormAction({
   middlewares: [setupMiddleware],
   schema: z.object({}),
-  action: () => async (): Promise<Record<string, string>> => {
+  action: () => async () => {
     await syncDomains({ verify: true });
     refresh();
-    return {};
   },
 });
 
@@ -121,9 +118,8 @@ export const syncDomainsAction = defineFormAction({
 export const takeOverDomainAction = defineFormAction({
   middlewares: [setupMiddleware],
   schema: z.object({}),
-  action: () => async (hostname: DomainDTO["hostname"], records: string): Promise<Record<string, string>> => {
+  action: () => async (hostname: DomainDTO["hostname"], records: string) => {
     await syncDomains({ takeover: { hostname, records } });
     refresh();
-    return {};
   },
 });
