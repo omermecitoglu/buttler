@@ -8,14 +8,14 @@ import Button from "~/components/ui/button";
 import DisabledReason from "~/components/ui/disabled-reason";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type RemoveDashboardDomainModalProps<Data> = {
-  action: FormAction<Data>,
+export type RemoveDashboardDomainModalProps = {
+  action: FormAction<unknown>,
   hostname: string,
   /** This page is opened at the domain, so removing it cuts the connection */
   isThroughTunnel: boolean,
 };
 
-const RemoveDashboardDomainModal = <Data,>({ action, hostname, isThroughTunnel }: RemoveDashboardDomainModalProps<Data>) => {
+const RemoveDashboardDomainModal = ({ action, hostname, isThroughTunnel }: RemoveDashboardDomainModalProps) => {
   const t = useTranslations("SettingsPage.domain");
   const tSettings = useTranslations("SettingsPage");
 

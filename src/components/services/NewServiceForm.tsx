@@ -36,8 +36,8 @@ import type { LinkOption, VolumeOptions } from "~/data/services";
 import { Link } from "~/i18n/navigation";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type NewServiceFormProps<Data> = {
-  action: FormAction<Data>,
+export type NewServiceFormProps = {
+  action: FormAction<unknown>,
   volumeOptions: VolumeOptions,
   linkOptions: LinkOption[],
 };
@@ -57,7 +57,7 @@ function getFreeName(name: string, taken: string[]) {
 /** The container name has the ID of the service, which isn't known yet */
 const previewHost = "buttler-service-…";
 
-const NewServiceForm = <Data,>({ action, volumeOptions, linkOptions }: NewServiceFormProps<Data>) => {
+const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormProps) => {
   const t = useTranslations("NewServicePage");
   const labels = useServiceFormLabels();
 

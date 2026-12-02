@@ -4,12 +4,12 @@ import { useTranslations } from "next-intl";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type RemoveDomainModalProps<Data> = {
-  action: FormAction<Data>,
+export type RemoveDomainModalProps = {
+  action: FormAction<unknown>,
   hostname: string,
 };
 
-const RemoveDomainModal = <Data,>({ action, hostname }: RemoveDomainModalProps<Data>) => {
+const RemoveDomainModal = ({ action, hostname }: RemoveDomainModalProps) => {
   const t = useTranslations("ServicePage.settings.domains");
 
   return (

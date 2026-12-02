@@ -5,15 +5,15 @@ import ConfirmActionModal from "~/components/ConfirmActionModal";
 import Button from "~/components/ui/button";
 import type { FormAction } from "@omer-x/next-form-actions";
 
-export type DeployBuildModalProps<Data> = {
-  action: FormAction<Data>,
+export type DeployBuildModalProps = {
+  action: FormAction<unknown>,
   /** Name of the service */
   name: string,
   commit: string,
 };
 
 /** Deploys an earlier build without building it again, after a confirmation */
-const DeployBuildModal = <Data,>({ action, name, commit }: DeployBuildModalProps<Data>) => {
+const DeployBuildModal = ({ action, name, commit }: DeployBuildModalProps) => {
   const t = useTranslations("ServicePage.builds");
 
   return (
