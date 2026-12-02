@@ -111,6 +111,7 @@
   },
   "BaseLayout": {
     "dismissNotification": "Dismiss notification",
+    "notifications": "Notifications",
     "skipToContent": "Skip to content",
     "menu": "Menu",
     "openMenu": "Open menu",

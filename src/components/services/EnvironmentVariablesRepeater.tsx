@@ -1,6 +1,5 @@
 "use client";
 
-import { Toast } from "@base-ui/react/toast";
 import { faCheck } from "@fortawesome/free-solid-svg-icons/faCheck";
 import { faClipboard } from "@fortawesome/free-solid-svg-icons/faClipboard";
 import { faCopy } from "@fortawesome/free-solid-svg-icons/faCopy";
@@ -10,7 +9,8 @@ import { faLockOpen } from "@fortawesome/free-solid-svg-icons/faLockOpen";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { cn } from "@omer-x/tailwind-ui-kit/utils";
+import { useToast } from "@omer-x/tailwind-ui-kit/feedback";
+import { cn } from "cn";
 import { type ClipboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Button from "~/components/ui/button";
 import Input from "~/components/ui/input";
@@ -114,7 +114,7 @@ const EnvironmentVariablesRepeater = ({
     }
   }, [controlledItems]);
 
-  const toastManager = Toast.useToastManager();
+  const toastManager = useToast();
   const [copied, setCopied] = useState(false);
   const [clipboardContent, setClipboardContent] = useState<ClipboardContent>("unknown");
   const isEmpty = internalItems.length === 0;
