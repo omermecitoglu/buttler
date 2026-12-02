@@ -64,7 +64,7 @@ const ExportServicesModal = ({ services }: ExportServicesModalProps) => {
                 {services.map(({ id, name }) => {
                   const inputId = `${idPrefix}-${id}`;
                   return (
-                    <li key={id} className="flex items-start gap-2">
+                    <li key={id} className="flex items-center gap-2">
                       <input
                         id={inputId}
                         type="checkbox"
@@ -72,7 +72,7 @@ const ExportServicesModal = ({ services }: ExportServicesModalProps) => {
                         value={id}
                         checked={chosen.includes(id)}
                         onChange={event => toggle(id, event.target.checked)}
-                        className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-slate-400"
+                        className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-slate-400"
                       />
                       <Label htmlFor={inputId} className="min-w-0 font-normal tracking-normal break-all normal-case">
                         {name}

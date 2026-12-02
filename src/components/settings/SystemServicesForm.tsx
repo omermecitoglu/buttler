@@ -24,14 +24,14 @@ const SystemServicesForm = ({ action, show: savedShow }: SystemServicesFormProps
 
   return (
     <Form action={action} messages={messages} successMessage={data => messages[data]} className="w-full">
-      <PendingFieldset className="flex items-start gap-2">
+      <PendingFieldset className="flex items-center gap-2">
         <input
           id={id}
           type="checkbox"
           name="show"
           checked={show}
           onChange={event => setShow(event.target.checked)}
-          className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
+          className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
         />
         <Label htmlFor={id} className="font-normal tracking-normal normal-case">{t("show")}</Label>
       </PendingFieldset>

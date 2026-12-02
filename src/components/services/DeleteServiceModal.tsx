@@ -65,14 +65,14 @@ const DeleteServiceModal = ({ action, volumes, inheritors, name, disabled }: Del
             {volumes.map(({ name: volume, keptAs }, index) => {
               const id = `${idPrefix}-${index}`;
               return (
-                <li key={volume} className="flex items-start gap-2">
+                <li key={volume} className="flex items-center gap-2">
                   <input
                     id={id}
                     type="checkbox"
                     name="chosenVolume"
                     value={volume}
                     disabled={keptAs !== null}
-                    className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-rose-500"
+                    className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-rose-500"
                   />
                   <Label htmlFor={id} className="min-w-0 font-mono font-normal tracking-normal break-all normal-case">
                     {volume}

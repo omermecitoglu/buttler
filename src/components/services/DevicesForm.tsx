@@ -51,7 +51,7 @@ const DevicesForm = ({ action, devices, containerState }: DevicesFormProps) => {
               type="checkbox"
               checked={selected.includes(kind)}
               onChange={event => toggle(kind, event.target.checked)}
-              className="mt-0.5 size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
+              className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
             />
             <div>
               <Label htmlFor={`${id}-${kind}`} className="font-normal tracking-normal normal-case">{t(`kinds.${kind}.label`)}</Label>
