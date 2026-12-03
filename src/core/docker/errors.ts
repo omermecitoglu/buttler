@@ -11,3 +11,11 @@ export async function ignoreStatus(promise: Promise<unknown>, ...statusCodes: nu
     if (!statusCode || !statusCodes.includes(statusCode)) throw error;
   }
 }
+
+/** A failure of the service's own build, such as a missing Dockerfile or a build step that exits with an error */
+export class ImageBuildError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ImageBuildError";
+  }
+}

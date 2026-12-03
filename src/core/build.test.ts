@@ -13,6 +13,7 @@ import {
   startGitHubService,
 } from "./build";
 import { getBuildLogPath } from "./build-log";
+import { ImageBuildError } from "./docker/errors";
 import { ServiceDeletingError, isServiceBuilding, markServiceDeleting } from "./docker/status";
 
 const mocks = vi.hoisted(() => ({
@@ -194,6 +195,18 @@ describe("build pipeline", () => {
     expect(consoleError).toHaveBeenCalled();
     expect(isServiceBuilding("srv")).toBe(false);
     consoleError.mockRestore();
+  });
+
+  it("should not report a failed build of the service as an error", async () => {
+    mocks.buildImage.mockRejectedValue(new ImageBuildError("exit code: 1"));
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const consoleInfo = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    startBuilding(service);
+    await mocks.after.mock.calls[0][0]();
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(consoleInfo).toHaveBeenCalledWith("Build of service srv failed, see its build log: exit code: 1");
+    consoleError.mockRestore();
+    consoleInfo.mockRestore();
   });
 
   it("should find the latest image by its build date", async () => {

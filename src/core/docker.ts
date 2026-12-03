@@ -5,6 +5,7 @@ import Docker from "dockerode";
 import tar from "tar-fs";
 import { openBuildSession } from "./docker/build-session";
 import { type BuildProgressEvent, formatBuildProgress } from "./docker/buildkit";
+import { ImageBuildError } from "./docker/errors";
 import { type PullProgress, type PullProgressEvent, createPullProgressTracker } from "./docker/pull-progress";
 
 export const docker = new Docker();
@@ -60,7 +61,7 @@ function requestBuild(
 export async function buildImage(options: BuildImageOptions): Promise<string> {
   const { contextPath, files, repository, tag, labels, buildArgs = {}, secrets = {}, onProgress } = options;
   if (!files.includes("Dockerfile")) {
-    throw new Error("No Dockerfile found at the root of the repository");
+    throw new ImageBuildError("No Dockerfile found at the root of the repository");
   }
   const entries = await filterIgnoredFiles(contextPath, files);
   const session = await openBuildSession(docker.modem, secrets);
@@ -85,7 +86,7 @@ export async function buildImage(options: BuildImageOptions): Promise<string> {
         resolve();
       }, (event: BuildProgressEvent) => {
         if (event.error) {
-          buildError = new Error(event.errorDetail?.message ?? event.error);
+          buildError = new ImageBuildError(event.errorDetail?.message ?? event.error);
         }
         const text = formatBuildProgress(event);
         if (text) onProgress?.(text);

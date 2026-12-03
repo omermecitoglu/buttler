@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { getBuildLogPath, openBuildLog } from "~/core/build-log";
 import { buildImage } from "~/core/docker";
 import { listServiceImages, pruneServiceImages } from "~/core/docker/builds";
+import { ImageBuildError } from "~/core/docker/errors";
 import {
   BUTTLER_BRANCH_LABEL,
   BUTTLER_BUILT_AT_LABEL,
@@ -160,6 +161,12 @@ export function startBuilding(service: ServiceRef) {
     try {
       await buildAndDeploy(service);
     } catch (error) {
+      // The service's own build failing is not an error of Buttler, its build log has the details
+      if (error instanceof ImageBuildError) {
+        // eslint-disable-next-line no-console
+        console.info(`Build of service ${service.id} failed, see its build log: ${error.message}`);
+        return;
+      }
       // eslint-disable-next-line no-console
       console.error(`Failed to build service ${service.id}:`, error);
     }
