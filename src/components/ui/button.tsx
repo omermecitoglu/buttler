@@ -1,10 +1,7 @@
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { BaseButton } from "@omer-x/tailwind-ui-kit/button";
+import { BaseButton, type BaseButtonProps } from "@omer-x/tailwind-ui-kit/button";
 import { cn } from "cn";
-import type { ComponentProps } from "react";
-
-type BaseButtonProps = ComponentProps<typeof BaseButton>;
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 

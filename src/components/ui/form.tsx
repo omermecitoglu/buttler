@@ -1,10 +1,9 @@
 "use client";
 
-import { BaseForm, useFormMessages, useFormSubmission } from "@omer-x/tailwind-ui-kit/form";
+import { BaseForm, type BaseFormProps, useFormMessages, useFormSubmission } from "@omer-x/tailwind-ui-kit/form";
 import { cn } from "cn";
-import type { ComponentProps } from "react";
 
-export type FormProps<Data> = Omit<ComponentProps<typeof BaseForm<Data>>, "formatMessage"> & {
+export type FormProps<Data> = Omit<BaseFormProps<Data>, "formatMessage"> & {
   /** Display texts of the error codes, a code without one is shown as it is */
   messages?: Record<string, string>,
   /** Shown after a successful submission, until the next one */
