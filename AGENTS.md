@@ -106,12 +106,17 @@ All commits made or assisted by AI agents must include a co-author trailer match
 - **Gemini**: `Co-authored-by: Gemini <gemini@google.com>`
 - **ChatGPT / OpenAI**: `Co-authored-by: ChatGPT <chatgpt@openai.com>`
 
+If the agent works through a GitHub bot account with `gh`, the commit must also include a co-author trailer for that bot account, using its GitHub noreply address (`<user-id>+<login>@users.noreply.github.com`). For the Lord Pullington bot:
+
+- **lord-pullington[bot]**: `Co-authored-by: lord-pullington[bot] <352667126+lord-pullington[bot]@users.noreply.github.com>`
+
 Example:
 
 ```
 feat: add product name suggestion page
 
 Co-authored-by: Claude <noreply@anthropic.com>
+Co-authored-by: lord-pullington[bot] <352667126+lord-pullington[bot]@users.noreply.github.com>
 ```
 
 ### Issue Linking
