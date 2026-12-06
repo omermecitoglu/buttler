@@ -77,8 +77,8 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
   const presetImage = sourceType === "dockerhub" ? getImagePreset(repository)?.image : undefined;
 
   /** Replaces the items of the previous preset, the ones that are already there are kept */
-  const applyPreset = (image: string) => {
-    const preset = getImagePreset(image);
+  const applyPreset = (image: string, tag = branch) => {
+    const preset = getImagePreset(image, tag);
     if (preset?.image === presetImage) return;
     const note = preset ? t("sharedSection.presetNote", { image: preset.image }) : undefined;
     const keptEnvVars = envVars.filter(({ preset: added }) => !added);
@@ -120,6 +120,20 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
           preset: preset?.image,
         })),
     ]);
+  };
+
+  /** Moves preset-added volumes to the container paths for the newly selected tag */
+  const updatePresetVolumes = (tag: string) => {
+    if (sourceType !== "dockerhub" || !presetImage) return;
+    const prevPaths = getImagePreset(repository, branch)?.volumes?.map(v => v.containerPath) ?? [];
+    const nextVolumes = getImagePreset(repository, tag)?.volumes ?? [];
+    if (nextVolumes.length === 0) return;
+    setVolumes(current => current.map(item => {
+      if (item.preset !== presetImage) return item;
+      const idx = prevPaths.indexOf(item.containerPath);
+      const next = idx !== -1 ? nextVolumes[idx] : undefined;
+      return next ? { ...item, containerPath: next.containerPath } : item;
+    }));
   };
 
   const handleSourceTypeChange = (type: ServiceSourceType) => {
@@ -267,7 +281,10 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
                 applyPreset(img);
                 setRepository(img);
               }}
-              onSelectTag={tag => setBranch(tag)}
+              onSelectTag={tag => {
+                updatePresetVolumes(tag);
+                setBranch(tag);
+              }}
             />
           )}
         </div>
