@@ -36,6 +36,9 @@ const presets: Record<PresetImage, Omit<ImagePreset, "image">> = {
       { key: "POSTGRES_PASSWORD", template: "{env.POSTGRES_PASSWORD}" },
       { key: "POSTGRES_DB", template: "{env.POSTGRES_DB}" },
     ],
+    volumes: [
+      { name: "postgres-data", containerPath: "/var/lib/postgresql" },
+    ],
   },
   "mysql": {
     variables: [
@@ -54,6 +57,9 @@ const presets: Record<PresetImage, Omit<ImagePreset, "image">> = {
       { key: "MYSQL_USER", template: "{env.MYSQL_USER}" },
       { key: "MYSQL_PASSWORD", template: "{env.MYSQL_PASSWORD}" },
       { key: "MYSQL_DATABASE", template: "{env.MYSQL_DATABASE}" },
+    ],
+    volumes: [
+      { name: "mysql-data", containerPath: "/var/lib/mysql" },
     ],
   },
   "mariadb": {
@@ -74,6 +80,9 @@ const presets: Record<PresetImage, Omit<ImagePreset, "image">> = {
       { key: "MARIADB_PASSWORD", template: "{env.MARIADB_PASSWORD}" },
       { key: "MARIADB_DATABASE", template: "{env.MARIADB_DATABASE}" },
     ],
+    volumes: [
+      { name: "mariadb-data", containerPath: "/var/lib/mysql" },
+    ],
   },
   // The image has no variable for a password, it needs a command
   "redis": {
@@ -82,6 +91,10 @@ const presets: Record<PresetImage, Omit<ImagePreset, "image">> = {
       { key: "REDIS_URL", template: "redis://{host}:6379" },
       { key: "REDIS_HOST", template: "{host}" },
       { key: "REDIS_PORT", template: "6379" },
+    ],
+    // Redis writes to /data when persistence is enabled (RDB by default, or AOF via command)
+    volumes: [
+      { name: "redis-data", containerPath: "/data" },
     ],
   },
   "mongo": {
@@ -98,6 +111,9 @@ const presets: Record<PresetImage, Omit<ImagePreset, "image">> = {
       { key: "MONGO_PORT", template: "27017" },
       { key: "MONGO_USERNAME", template: "{env.MONGO_INITDB_ROOT_USERNAME}" },
       { key: "MONGO_PASSWORD", template: "{env.MONGO_INITDB_ROOT_PASSWORD}" },
+    ],
+    volumes: [
+      { name: "mongo-data", containerPath: "/data/db" },
     ],
   },
   // WhatsApp HTTP API
@@ -127,16 +143,32 @@ const dockerHubImagePattern = new RegExp([
   (/^(?:(?:docker\.io|index\.docker\.io|registry-1\.docker\.io)\/)?/).source,
   (/(?:library\/)?([^:@]+)/).source,
   // The tag and the digest
-  (/(?::[^/@]*)?(?:@.*)?$/).source,
+  (/(?::([^/@]*))?(?:@.*)?$/).source,
 ].join(""));
 
-/** The preset of an image, the tag is ignored */
-export function getImagePreset(image: string): ImagePreset | null {
+/** Leading major version from an image tag, or null when unversioned (e.g. latest, alpine) */
+function parseMajorVersion(tag: string): number | null {
+  const match = (/^(\d+)/).exec(tag.trim());
+  return match ? Number(match[1]) : null;
+}
+
+/** The preset of an image, taking the tag into account where versions differ */
+export function getImagePreset(image: string, tag?: string): ImagePreset | null {
   const match = dockerHubImagePattern.exec(image.trim().toLowerCase());
   const name = match?.[1];
   if (!name || !(presetImages as readonly string[]).includes(name)) return null;
-  const preset = presets[name as PresetImage];
-  return { image: name as PresetImage, ...preset };
+  const presetName = name as PresetImage;
+  const preset = presets[presetName];
+  if (presetName !== "postgres") return { image: presetName, ...preset };
+
+  const major = parseMajorVersion(tag || match[2] || "");
+  // Postgres 18 moved PGDATA under /var/lib/postgresql; 17 and earlier use /var/lib/postgresql/data
+  const containerPath = major !== null && major < 18 ? "/var/lib/postgresql/data" : "/var/lib/postgresql";
+  return {
+    image: presetName,
+    ...preset,
+    volumes: [{ name: "postgres-data", containerPath }],
+  };
 }
 
 const passwordAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
