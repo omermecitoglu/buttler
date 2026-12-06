@@ -49,6 +49,30 @@ describe("getImagePreset", () => {
       expect(resolveTemplate(template, source).unset).toEqual([]);
     }
   });
+
+  it.each([
+    ["postgres", undefined, "/var/lib/postgresql"],
+    ["postgres:latest", undefined, "/var/lib/postgresql"],
+    ["postgres:alpine", undefined, "/var/lib/postgresql"],
+    ["postgres:18", undefined, "/var/lib/postgresql"],
+    ["postgres:18.1-alpine", undefined, "/var/lib/postgresql"],
+    ["postgres:16", undefined, "/var/lib/postgresql/data"],
+    ["postgres:17.2", undefined, "/var/lib/postgresql/data"],
+    ["postgres:17-alpine", undefined, "/var/lib/postgresql/data"],
+    ["postgres:16.4-bookworm", undefined, "/var/lib/postgresql/data"],
+    ["postgres", "16", "/var/lib/postgresql/data"],
+    ["postgres", "18-alpine", "/var/lib/postgresql"],
+    ["postgres", "latest", "/var/lib/postgresql"],
+    ["mysql", undefined, "/var/lib/mysql"],
+    ["mariadb", undefined, "/var/lib/mysql"],
+    ["mongo", undefined, "/data/db"],
+    ["redis", undefined, "/data"],
+    ["devlikeapro/waha", undefined, "/app/.sessions"],
+  ])("suggests data volume for %s (tag: %s)", (image, tag, containerPath) => {
+    const preset = getImagePreset(image, tag)!;
+    expect(preset.volumes).toHaveLength(1);
+    expect(preset.volumes?.[0].containerPath).toBe(containerPath);
+  });
 });
 
 describe("generatePassword", () => {
