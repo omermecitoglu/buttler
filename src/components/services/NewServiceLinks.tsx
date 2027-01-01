@@ -1,7 +1,6 @@
 "use client";
 
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
-import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
@@ -10,6 +9,7 @@ import Card from "~/components/ui/card";
 import Checkbox from "~/components/ui/checkbox";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import RemoveButton from "~/components/ui/remove-button";
 import Select from "~/components/ui/select";
 import type { LinkOption } from "~/data/services";
 
@@ -89,16 +89,11 @@ const NewServiceLinks = ({ items, onChange, options }: NewServiceLinksProps) => 
             <li key={option.id} className="space-y-3 py-3">
               <div className="flex min-h-8 items-center gap-3">
                 <span className="min-w-0 truncate text-sm font-medium text-slate-200">{option.name}</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
+                <RemoveButton
+                  label={t("remove", { name: option.name })}
                   onClick={() => onChange(items.filter(({ serviceId }) => serviceId !== option.id))}
-                  aria-label={t("remove", { name: option.name })}
-                  className="ml-auto text-slate-400 hover:bg-rose-500/10 hover:text-rose-400"
-                >
-                  <FontAwesomeIcon icon={faTrash} className="size-3.5" />
-                </Button>
+                  className="ml-auto"
+                />
               </div>
               {option.sharedVariables.length === 0 ? (
                 <p className="text-xs text-slate-500">{tInheritance("nothingShared", { name: option.name })}</p>

@@ -1,7 +1,6 @@
 "use client";
 
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
-import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
@@ -9,6 +8,7 @@ import TemplateInput from "~/components/services/TemplateInput";
 import Button from "~/components/ui/button";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import RemoveButton from "~/components/ui/remove-button";
 import {
   type SharedVariableSource,
   getUnknownPlaceholders,
@@ -62,7 +62,7 @@ const SharedVariablesRepeater = ({ items, onChange, source, disabled }: SharedVa
             const isDuplicate = key !== "" && keys.indexOf(key) !== index;
             return (
               <li key={item.uid} className="space-y-1.5">
-                <div className="grid grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)_2.5rem] items-start gap-2">
+                <div className="grid grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)_2rem] items-start gap-2">
                   <div>
                     <Label htmlFor={`${idPrefix}-key-${item.uid}`} className="sr-only">{t("keyLabel")}</Label>
                     <Input
@@ -89,17 +89,11 @@ const SharedVariablesRepeater = ({ items, onChange, source, disabled }: SharedVa
                       disabled={disabled}
                     />
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
+                  <RemoveButton
+                    label={t("remove")}
                     onClick={() => onChange(items.filter(({ uid }) => uid !== item.uid))}
                     disabled={disabled}
-                    aria-label={t("remove")}
-                    className="text-slate-400 hover:bg-rose-500/10 hover:text-rose-400"
-                  >
-                    <FontAwesomeIcon icon={faTrash} className="size-3.5" />
-                  </Button>
+                  />
                 </div>
                 <p className="font-mono text-xs break-all text-slate-500">
                   {"→ "}

@@ -1,14 +1,13 @@
 "use client";
 
-import { faNetworkWired } from "@fortawesome/free-solid-svg-icons/faNetworkWired";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
-import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { cn } from "cn";
 import { useEffect, useState } from "react";
+import RepeaterSection from "~/components/services/RepeaterSection";
 import Button from "~/components/ui/button";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import RemoveButton from "~/components/ui/remove-button";
 
 export type PortMappingItem = {
   id?: string,
@@ -33,7 +32,8 @@ export type PortMappingsRepeaterProps = {
   onChange?: (items: PortMappingItem[]) => void,
   disabled?: boolean,
   labels?: PortMappingsRepeaterLabels,
-  className?: string,
+  /** A section of a page, instead of a box inside a modal */
+  isCard?: boolean,
 };
 
 const createEmptyPort = (): PortMappingItem => ({
@@ -47,7 +47,7 @@ const PortMappingsRepeater = ({
   onChange,
   disabled = false,
   labels,
-  className,
+  isCard,
 }: PortMappingsRepeaterProps) => {
   const [internalItems, setInternalItems] = useState<PortMappingItem[]>(controlledItems ?? []);
 
@@ -92,17 +92,11 @@ const PortMappingsRepeater = ({
   const emptyMessage = labels?.emptyMessage ?? "No port mappings configured.";
 
   return (
-    <div className={cn("space-y-3 rounded-lg border border-slate-800 bg-slate-900/50 p-4", className)}>
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <FontAwesomeIcon icon={faNetworkWired} className="size-4 text-slate-400" />
-            <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
-          </div>
-          {description && (
-            <p className="mt-0.5 text-xs text-slate-400">{description}</p>
-          )}
-        </div>
+    <RepeaterSection
+      title={title}
+      description={description}
+      isCard={isCard}
+      actions={(
         <Button
           type="button"
           variant="secondary"
@@ -114,7 +108,8 @@ const PortMappingsRepeater = ({
           <FontAwesomeIcon icon={faPlus} className="size-3" />
           <span>{addButton}</span>
         </Button>
-      </div>
+      )}
+    >
       {internalItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-slate-800 py-6 text-center">
           <p className="text-xs text-slate-500">{emptyMessage}</p>
@@ -178,23 +173,13 @@ const PortMappingsRepeater = ({
                     disabled={disabled}
                   />
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => handleRemove(index)}
-                  disabled={disabled}
-                  aria-label={removeButton}
-                  className="text-slate-400 hover:bg-rose-500/10 hover:text-rose-400"
-                >
-                  <FontAwesomeIcon icon={faTrash} className="size-3.5" />
-                </Button>
+                <RemoveButton label={removeButton} onClick={() => handleRemove(index)} disabled={disabled} />
               </div>
             );
           })}
         </div>
       )}
-    </div>
+    </RepeaterSection>
   );
 };
 

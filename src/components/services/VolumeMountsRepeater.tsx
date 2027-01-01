@@ -1,15 +1,14 @@
 "use client";
 
-import { faHardDrive } from "@fortawesome/free-solid-svg-icons/faHardDrive";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
-import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
 import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons/faTriangleExclamation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { cn } from "cn";
 import { useEffect, useState } from "react";
+import RepeaterSection from "~/components/services/RepeaterSection";
 import Button from "~/components/ui/button";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import RemoveButton from "~/components/ui/remove-button";
 import Select from "~/components/ui/select";
 import type { VolumeOptions } from "~/data/services";
 
@@ -44,7 +43,8 @@ export type VolumeMountsRepeaterProps = {
   disabled?: boolean,
   labels?: VolumeMountsRepeaterLabels,
   options?: VolumeOptions,
-  className?: string,
+  /** A section of a page, instead of a box inside a modal */
+  isCard?: boolean,
 };
 
 const createEmptyVolume = (): VolumeMountItem => ({
@@ -60,7 +60,7 @@ const VolumeMountsRepeater = ({
   disabled = false,
   labels,
   options = { existing: [], usedBy: {} },
-  className,
+  isCard,
 }: VolumeMountsRepeaterProps) => {
   const [internalItems, setInternalItems] = useState<VolumeMountItem[]>(controlledItems ?? []);
 
@@ -113,17 +113,11 @@ const VolumeMountsRepeater = ({
     ((services: string[]) => `Also used by ${services.join(", ")}, they share its data.`);
 
   return (
-    <div className={cn("space-y-3 rounded-lg border border-slate-800 bg-slate-900/50 p-4", className)}>
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <FontAwesomeIcon icon={faHardDrive} className="size-4 text-slate-400" />
-            <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
-          </div>
-          {description && (
-            <p className="mt-0.5 text-xs text-slate-400">{description}</p>
-          )}
-        </div>
+    <RepeaterSection
+      title={title}
+      description={description}
+      isCard={isCard}
+      actions={(
         <Button
           type="button"
           variant="secondary"
@@ -135,7 +129,8 @@ const VolumeMountsRepeater = ({
           <FontAwesomeIcon icon={faPlus} className="size-3" />
           <span>{addButton}</span>
         </Button>
-      </div>
+      )}
+    >
       {internalItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-slate-800 py-6 text-center">
           <p className="text-xs text-slate-500">{emptyMessage}</p>
@@ -225,17 +220,7 @@ const VolumeMountsRepeater = ({
                       />
                     )}
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => handleRemove(index)}
-                    disabled={disabled}
-                    aria-label={removeButton}
-                    className="text-slate-400 hover:bg-rose-500/10 hover:text-rose-400"
-                  >
-                    <FontAwesomeIcon icon={faTrash} className="size-3.5" />
-                  </Button>
+                  <RemoveButton label={removeButton} onClick={() => handleRemove(index)} disabled={disabled} />
                 </div>
                 {otherServices.length > 0 && (
                   <p className="flex items-center gap-1.5 px-1 text-xs text-amber-400">
@@ -248,7 +233,7 @@ const VolumeMountsRepeater = ({
           })}
         </div>
       )}
-    </div>
+    </RepeaterSection>
   );
 };
 
