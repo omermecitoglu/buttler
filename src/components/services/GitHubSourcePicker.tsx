@@ -48,27 +48,26 @@ const GitHubSourcePicker = ({
   const [currentBranch, setCurrentBranch] = useState<string>(controlledBranch ?? "");
   const [isLoadingRepos, setIsLoadingRepos] = useState<boolean>(true);
   const [isLoadingBranches, setIsLoadingBranches] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [hasFailed, setHasFailed] = useState<boolean>(false);
   const [isConnected, setIsConnected] = useState<boolean>(true);
   const [installationUrl, setInstallationUrl] = useState<string | null>(null);
   const [manageUrl, setManageUrl] = useState<string | null>(null);
 
   const loadRepositories = useCallback(async () => {
     setIsLoadingRepos(true);
-    setErrorMessage(null);
+    setHasFailed(false);
     try {
       const response = await fetch("/api/sources/github/repos");
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || "Failed to load repositories.");
+        throw new Error("Failed to load repositories.");
       }
       const data = await response.json();
       setIsConnected(data.isConnected ?? true);
       setInstallationUrl(data.installationUrl ?? null);
       setManageUrl(data.manageUrl ?? null);
       setRepositories(data.repositories || []);
-    } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Failed to load repositories.");
+    } catch {
+      setHasFailed(true);
     } finally {
       setIsLoadingRepos(false);
     }
@@ -180,9 +179,9 @@ const GitHubSourcePicker = ({
             </span>
           )}
         </div>
-        {errorMessage ? (
+        {hasFailed ? (
           <Alert type="error" className="flex items-center justify-between gap-4">
-            <span>{errorMessage}</span>
+            <span>{t("loadReposFailed")}</span>
             <Button
               type="button"
               size="xs"
