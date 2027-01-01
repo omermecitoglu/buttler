@@ -61,4 +61,21 @@ describe("GET /api/sources/github/branches", () => {
     expect(res.status).toBe(200);
     expect(json.branches).toEqual(["main", "develop"]);
   });
+
+  it("should return 500 and log the reason when the branches can't be loaded", async () => {
+    const error = new Error("API rate limit exceeded");
+    vi.spyOn(appCore, "getInstallationTokenForOwner").mockResolvedValueOnce("ghs_token");
+    vi.spyOn(reposCore, "getRepositoryBranches").mockRejectedValueOnce(error);
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    const req = {
+      nextUrl: new URL("http://localhost/api/sources/github/branches?repo=owner/repo"),
+    } as NextRequest;
+
+    const res = await GET(req);
+    const json = await res.json();
+    expect(res.status).toBe(500);
+    expect(json).toEqual({ error: "Failed to load branches.", branches: [] });
+    expect(log).toHaveBeenCalledWith(expect.any(String), error);
+  });
 });

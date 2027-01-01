@@ -32,6 +32,27 @@ export type GitHubSourcePickerProps = {
   className?: string,
 };
 
+type LoadErrorProps = {
+  message: string,
+  retryLabel: string,
+  onRetry: () => void,
+};
+
+const LoadError = ({ message, retryLabel, onRetry }: LoadErrorProps) => (
+  <Alert type="error" className="flex items-center justify-between gap-4">
+    <span>{message}</span>
+    <Button
+      type="button"
+      size="xs"
+      variant="ghost"
+      onClick={onRetry}
+      icon={<FontAwesomeIcon icon={faArrowsRotate} className="size-3.5" />}
+      aria-label={retryLabel}
+      className="shrink-0 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+    />
+  </Alert>
+);
+
 const GitHubSourcePicker = ({
   selectedRepo: controlledRepo,
   selectedBranch: controlledBranch,
@@ -49,6 +70,9 @@ const GitHubSourcePicker = ({
   const [isLoadingRepos, setIsLoadingRepos] = useState<boolean>(true);
   const [isLoadingBranches, setIsLoadingBranches] = useState<boolean>(false);
   const [hasFailed, setHasFailed] = useState<boolean>(false);
+  const [haveBranchesFailed, setHaveBranchesFailed] = useState<boolean>(false);
+  // Loads the branches again when it changes
+  const [branchesAttempt, setBranchesAttempt] = useState<number>(0);
   const [isConnected, setIsConnected] = useState<boolean>(true);
   const [installationUrl, setInstallationUrl] = useState<string | null>(null);
   const [manageUrl, setManageUrl] = useState<string | null>(null);
@@ -111,6 +135,7 @@ const GitHubSourcePicker = ({
     let isCancelled = false;
     async function loadBranches() {
       setIsLoadingBranches(true);
+      setHaveBranchesFailed(false);
       try {
         const response = await fetch(`/api/sources/github/branches?repo=${encodeURIComponent(currentRepo)}`);
         if (!response.ok) {
@@ -133,6 +158,7 @@ const GitHubSourcePicker = ({
       } catch {
         if (!isCancelled) {
           setBranches([]);
+          setHaveBranchesFailed(true);
         }
       } finally {
         if (!isCancelled) {
@@ -145,7 +171,7 @@ const GitHubSourcePicker = ({
     return () => {
       isCancelled = true;
     };
-  }, [currentRepo, repositories]);
+  }, [currentRepo, repositories, branchesAttempt]);
 
   const handleRepoChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const nextRepo = e.target.value;
@@ -180,18 +206,11 @@ const GitHubSourcePicker = ({
           )}
         </div>
         {hasFailed ? (
-          <Alert type="error" className="flex items-center justify-between gap-4">
-            <span>{t("loadReposFailed")}</span>
-            <Button
-              type="button"
-              size="xs"
-              variant="ghost"
-              onClick={loadRepositories}
-              icon={<FontAwesomeIcon icon={faArrowsRotate} className="size-3.5" />}
-              aria-label={t("notConnected.refreshButton")}
-              className="shrink-0 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
-            />
-          </Alert>
+          <LoadError
+            message={t("loadReposFailed")}
+            retryLabel={t("notConnected.refreshButton")}
+            onRetry={loadRepositories}
+          />
         ) : !isConnected ? (
           <Alert type="warning" className="space-y-3">
             <div className="space-y-1">
@@ -276,21 +295,29 @@ const GitHubSourcePicker = ({
               </span>
             )}
           </div>
-          <Select
-            id="github-branch-select"
-            value={currentBranch}
-            onChange={handleBranchChange}
-            disabled={disabled || isLoadingBranches || branches.length === 0}
-          >
-            <option value="" disabled>
-              {isLoadingBranches ? t("loadingBranches") : t("selectBranch")}
-            </option>
-            {branches.map(branch => (
-              <option key={branch} value={branch}>
-                {branch}
+          {haveBranchesFailed ? (
+            <LoadError
+              message={t("loadBranchesFailed", { branch: currentBranch })}
+              retryLabel={t("notConnected.refreshButton")}
+              onRetry={() => setBranchesAttempt(attempt => attempt + 1)}
+            />
+          ) : (
+            <Select
+              id="github-branch-select"
+              value={currentBranch}
+              onChange={handleBranchChange}
+              disabled={disabled || isLoadingBranches || branches.length === 0}
+            >
+              <option value="" disabled>
+                {isLoadingBranches ? t("loadingBranches") : t("selectBranch")}
               </option>
-            ))}
-          </Select>
+              {branches.map(branch => (
+                <option key={branch} value={branch}>
+                  {branch}
+                </option>
+              ))}
+            </Select>
+          )}
         </div>
       )}
     </div>

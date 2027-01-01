@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     const branchNames = branches.map(b => b.name);
     return Response.json({ branches: branchNames });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to fetch branches.";
-    return Response.json({ error: message, branches: [] }, { status: 500 });
+    console.error(`Failed to load the branches of ${owner}/${repo}:`, error);
+    return Response.json({ error: "Failed to load branches.", branches: [] }, { status: 500 });
   }
 }
