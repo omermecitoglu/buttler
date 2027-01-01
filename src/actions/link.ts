@@ -61,7 +61,7 @@ export const removeLinkAction = defineFormAction({
   middlewares: [userMiddleware],
   schema: z.object({
     // The running services that inherited variables through the link keep them until they are recreated
-    recreate: z.literal("on").optional(),
+    recreate: z.boolean().optional(),
   }),
   action: input => async (
     serviceId: ServiceDTO["id"],

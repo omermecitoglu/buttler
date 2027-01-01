@@ -28,7 +28,7 @@ vi.mock("~/operations/setShowSystemServices", () => ({ default: mocks.setShowSys
 
 function save(show: boolean) {
   const formData = new FormData();
-  if (show) formData.set("show", "on");
+  formData.set("show", String(show));
   return setShowSystemServicesAction(idle, formData);
 }
 

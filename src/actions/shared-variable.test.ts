@@ -44,14 +44,14 @@ const link = {
 function save(variables: unknown[], recreate = false) {
   const formData = new FormData();
   formData.set("variables", JSON.stringify(variables));
-  if (recreate) formData.set("recreate", "on");
+  formData.set("recreate", String(recreate));
   return saveSharedVariablesAction("db", idle, formData);
 }
 
 function inherit(serviceId: string, options: { inherits?: boolean, names?: unknown[], recreate?: boolean }) {
   const formData = new FormData();
   formData.set("links", JSON.stringify([{ linkId: "l1", inherits: !!options.inherits, names: options.names ?? [] }]));
-  if (options.recreate) formData.set("recreate", "on");
+  formData.set("recreate", String(!!options.recreate));
   return updateLinksInheritanceAction(serviceId, idle, formData);
 }
 
@@ -131,7 +131,7 @@ describe("shared variable actions", () => {
         { linkId: "l1", inherits: true, names: [] },
         { linkId: "l2", inherits: true, names },
       ]));
-      formData.set("recreate", "on");
+      formData.set("recreate", "true");
       return updateLinksInheritanceAction("app", idle, formData);
     }
     // Both links would bring a HOST, although neither is saved yet

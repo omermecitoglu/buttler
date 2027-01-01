@@ -38,10 +38,15 @@ A missing key in `messages` is never an error, the user just sees the raw code. 
 Don't wrap the action to track a pending state. `useFormSubmission()` from `@omer-x/tailwind-ui-kit/form` gives `pending` and the latest `result` to any component **inside** the form:
 
 - `SubmitButton` (`src/components/ui/submit-button.tsx`) shows `pendingChildren` instead of its children, e.g. "Saving…", and the spinner instead of its `icon`.
-- `PendingFieldset` (`src/components/ui/pending-fieldset.tsx`) disables the fields inside it.
-- `RecreateSubmit` takes a `pendingLabel` and disables its checkboxes by itself.
+- `PendingFieldset` (`src/components/ui/pending-fieldset.tsx`) disables the native fields inside it. `Checkbox` disables itself.
+- `RecreateSubmit` takes a `pendingLabel`.
 
 A field that must not be part of the form's markup is sent with a hidden input (e.g. `zoneId`), not with `formData.set` in a wrapper. Forms are never reset after a submission, so controlled inputs need no workaround. To clear a form after success, use `resetOnSuccess`.
+
+## Checkboxes
+
+- A single `Checkbox` is always submitted, as `"true"` or `"false"`. Its field in the schema is `z.boolean()`, which converts both, or `z.boolean().optional()` when the form doesn't always show it.
+- In a `CheckboxGroup`, the `value` of every checked box is submitted under the `name` of the group, and nothing for the others. Read them with `z.array(z.string())`, or with `getAll(name)`.
 
 ## Conventions
 

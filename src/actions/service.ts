@@ -48,7 +48,7 @@ import { jsonField } from "~/utils/jsonField";
 import { adminMiddleware } from "./middlewares/admin";
 import { userMiddleware } from "./middlewares/user";
 
-const recreateField = z.literal("on").optional();
+const recreateField = z.boolean().optional();
 
 const portsField = jsonField("invalid_ports", z.array(z.object({
   external: z.coerce.number().int().min(1).max(65535),

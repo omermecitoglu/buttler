@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
 import Button from "~/components/ui/button";
 import Checkbox from "~/components/ui/checkbox";
+import CheckboxGroup from "~/components/ui/checkbox-group";
 import type { ServiceVolume } from "~/data/services";
 import type { FormAction } from "@omer-x/next-form-actions";
 
@@ -22,7 +23,7 @@ const DeleteServiceModal = ({ action, volumes, inheritors, name, disabled }: Del
   const t = useTranslations("ServicePage.delete");
 
   const handleAction: typeof action = (state, formData) => {
-    // Read from the form, because it's reset after a failure. What is submitted must be what is seen.
+    // The checked volumes are separate values, the action expects them in one field
     formData.set("volumes", JSON.stringify(formData.getAll("chosenVolume")));
     return action(state, formData);
   };
@@ -55,29 +56,22 @@ const DeleteServiceModal = ({ action, volumes, inheritors, name, disabled }: Del
         : []}
     >
       {volumes.length > 0 && (
-        <fieldset className="rounded-lg border border-slate-800 bg-slate-950/50 p-4">
-          <legend className="sr-only">{t("volumes")}</legend>
-          <p aria-hidden className="text-sm font-semibold text-slate-200">{t("volumes")}</p>
-          <p className="mt-1 text-xs text-slate-500">{t("volumesHelp")}</p>
-          <ul className="mt-3 space-y-2">
-            {volumes.map(({ name: volume, keptAs }) => (
-              <li key={volume}>
-                <Checkbox
-                  name="chosenVolume"
-                  value={volume}
-                  disabled={keptAs !== null}
-                  labelClassName="font-mono break-all"
-                  label={(
-                    <>
-                      {volume}
-                      {keptAs && <span className="ml-2 font-sans text-slate-500">{t(`keptAs.${keptAs}`)}</span>}
-                    </>
-                  )}
-                />
-              </li>
-            ))}
-          </ul>
-        </fieldset>
+        <CheckboxGroup name="chosenVolume" title={t("volumes")} description={t("volumesHelp")}>
+          {volumes.map(({ name: volume, keptAs }) => (
+            <Checkbox
+              key={volume}
+              value={volume}
+              disabled={keptAs !== null}
+              labelClassName="font-mono break-all"
+              label={(
+                <>
+                  {volume}
+                  {keptAs && <span className="ml-2 font-sans text-slate-500">{t(`keptAs.${keptAs}`)}</span>}
+                </>
+              )}
+            />
+          ))}
+        </CheckboxGroup>
       )}
     </ConfirmActionModal>
   );

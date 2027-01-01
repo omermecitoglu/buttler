@@ -56,7 +56,8 @@ Use these instead of styling an element again, so the same thing looks the same 
 | `button.tsx`, `submit-button.tsx` | Buttons. Pass the icon with `icon` and a running action with `pending`, and keep the gaps of the kit |
 | `remove-button.tsx` | The trash button of a row in a form |
 | `input.tsx`, `textarea.tsx`, `select.tsx`, `file-input.tsx` | Fields. Fields and buttons of the same `size` have the same height |
-| `checkbox.tsx` | A checkbox with its `label` and `description`. It's a native one, because `BaseCheckbox` also submits a value while it's unchecked |
+| `checkbox.tsx` | A checkbox with its `label` and `description` |
+| `checkbox-group.tsx` | A box with a list of checkboxes to choose from |
 | `alert.tsx` | Error, warning and success boxes |
 | `modal.tsx` | Every dialog, with its title, close button and backdrop |
 | `card.tsx` | The sections of a page |
