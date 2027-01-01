@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { addLinkAction, removeLinkAction } from "~/actions/link";
@@ -7,6 +8,7 @@ import LinksInheritanceForm from "~/components/services/LinksInheritanceForm";
 import RemoveLinkModal from "~/components/services/RemoveLinkModal";
 import SharedVariablesForm from "~/components/services/SharedVariablesForm";
 import Card from "~/components/ui/card";
+import { titleLinkClass } from "~/components/ui/linkStyles";
 import { getServiceHost } from "~/core/shared-variables";
 import {
   getInheritedVariablesOfService,
@@ -105,7 +107,7 @@ const ServiceLinks = async ({ params }: ServiceLinksProps) => {
                   <div className="min-w-0 space-y-0.5">
                     <Link
                       href={{ pathname: "/services/[id]", params: { id: linkedService.id } }}
-                      className="text-sm font-medium text-slate-200 underline-offset-2 hover:text-white hover:underline"
+                      className={cn(titleLinkClass, "text-sm font-medium text-slate-200")}
                     >
                       {linkedService.name}
                     </Link>

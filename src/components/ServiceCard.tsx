@@ -1,11 +1,13 @@
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons/faArrowRight";
 import { faNetworkWired } from "@fortawesome/free-solid-svg-icons/faNetworkWired";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { cn } from "cn";
 import { useFormatter } from "next-intl";
 import ServiceTypeBadge from "~/components/ServiceTypeBadge";
 import StatusBadge from "~/components/StatusBadge";
 import PullProgressBars, { type PullProgressBarsProps } from "~/components/services/PullProgressBars";
 import Card from "~/components/ui/card";
+import { navLinkClass, titleLinkClass } from "~/components/ui/linkStyles";
 import type { ContainerRuntimeStatus } from "~/core/docker/status";
 import type { ServiceWithRuntime } from "~/data/services";
 import { Link } from "~/i18n/navigation";
@@ -63,7 +65,7 @@ const ServiceCard = ({
           <div className="flex flex-col gap-1 min-w-0">
             <Link
               href={{ pathname: "/services/[id]", params: { id: service.id } }}
-              className="truncate text-base font-semibold text-slate-100 hover:text-white"
+              className={cn(titleLinkClass, "truncate text-base font-semibold text-slate-100")}
             >
               {service.name}
             </Link>
@@ -83,7 +85,7 @@ const ServiceCard = ({
           <PullProgressBars serviceId={service.id} labels={labels.pullProgress} />
         )}
         {/* Details Grid */}
-        <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-800/80 bg-slate-950/40 p-3.5 text-xs">
+        <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-800 bg-slate-950/50 p-4 text-xs">
           <div>
             <span className="block font-medium text-slate-500">{labels.source}</span>
             <span className="mt-0.5 block truncate font-mono text-slate-300" title={sourceText}>
@@ -136,7 +138,7 @@ const ServiceCard = ({
       <div className="flex justify-end border-t border-slate-800/80 pt-3">
         <Link
           href={{ pathname: "/services/[id]", params: { id: service.id } }}
-          className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 transition-colors hover:text-slate-100"
+          className={navLinkClass}
         >
           <span>{labels.details}</span>
           <FontAwesomeIcon icon={faArrowRight} className="size-2.5" />

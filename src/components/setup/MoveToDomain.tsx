@@ -1,7 +1,9 @@
 "use client";
 
+import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { textLinkClass } from "~/components/ui/linkStyles";
 
 export type MoveToDomainProps = {
   hostname: string,
@@ -21,7 +23,7 @@ const MoveToDomain = ({ hostname, url }: MoveToDomainProps) => {
     <p className="text-sm text-slate-400">
       {t("moving")}
       {" "}
-      <a href={url} className="font-medium break-all text-slate-200 underline hover:text-white">{hostname}</a>
+      <a href={url} className={cn(textLinkClass, "break-all")}>{hostname}</a>
     </p>
   );
 };

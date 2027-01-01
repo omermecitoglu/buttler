@@ -1,4 +1,6 @@
+import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
+import { textLinkClass } from "~/components/ui/linkStyles";
 import { getGitHubAppMetadata } from "~/core/github/app";
 import { getSetting } from "~/core/settings";
 
@@ -43,7 +45,7 @@ const GitHubAppAddresses = async ({ hostname }: GitHubAppAddressesProps) => {
           href={app.htmlUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-block text-xs font-medium text-slate-200 underline hover:text-white"
+          className={cn(textLinkClass, "mt-3 inline-block text-xs")}
         >
           {t("open")}
         </a>
