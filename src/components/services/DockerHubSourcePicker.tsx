@@ -4,6 +4,7 @@ import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { faTag } from "@fortawesome/free-solid-svg-icons/faTag";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { cn } from "cn";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
@@ -27,6 +28,8 @@ const DockerHubSourcePicker = ({
   disabled = false,
   className,
 }: DockerHubSourcePickerProps) => {
+  const t = useTranslations("NewServicePage.dockerhubSource");
+
   const [image, setImage] = useState<string>(controlledImage ?? "");
   const [tag, setTag] = useState<string>(controlledTag ?? "latest");
   const [tags, setTags] = useState<string[]>([]);
@@ -127,18 +130,18 @@ const DockerHubSourcePicker = ({
         <div className="flex items-center justify-between">
           <Label htmlFor="docker-image-input" className="flex items-center gap-1.5">
             <FontAwesomeIcon icon={faDocker} className="text-slate-400" />
-            Docker Image Name
+            {t("imageLabel")}
           </Label>
           {isLoadingTags && (
             <span className="flex items-center gap-1 text-xs text-slate-400">
               <FontAwesomeIcon icon={faSpinner} spinPulse />
-              Looking up tags...
+              {t("loadingTags")}
             </span>
           )}
         </div>
         <Input
           id="docker-image-input"
-          placeholder="e.g. redis, nginx, postgres"
+          placeholder={t("imagePlaceholder")}
           value={image}
           onChange={handleImageChange}
           disabled={disabled}
@@ -150,7 +153,7 @@ const DockerHubSourcePicker = ({
           <div className="flex items-center justify-between">
             <Label htmlFor="docker-tag-select" className="flex items-center gap-1.5">
               <FontAwesomeIcon icon={faTag} className="text-slate-400" />
-              Image Tag / Version
+              {t("tagLabel")}
             </Label>
             {tags.length > 0 && !isCustomTag && (
               <button
@@ -158,7 +161,7 @@ const DockerHubSourcePicker = ({
                 onClick={() => setIsCustomTag(true)}
                 className={cn(textLinkClass, "text-xs")}
               >
-                Enter custom tag
+                {t("enterCustomTag")}
               </button>
             )}
             {isCustomTag && tags.length > 0 && (
@@ -167,7 +170,7 @@ const DockerHubSourcePicker = ({
                 onClick={() => setIsCustomTag(false)}
                 className={cn(textLinkClass, "text-xs")}
               >
-                Choose from suggested tags
+                {t("chooseSuggestedTag")}
               </button>
             )}
           </div>
@@ -178,17 +181,17 @@ const DockerHubSourcePicker = ({
               onChange={handleTagSelect}
               disabled={disabled || isLoadingTags}
             >
-              {tags.map(t => (
-                <option key={t} value={t}>
-                  {t}
+              {tags.map(tagName => (
+                <option key={tagName} value={tagName}>
+                  {tagName}
                 </option>
               ))}
-              <option value="__custom__">Custom tag...</option>
+              <option value="__custom__">{t("customTag")}</option>
             </Select>
           ) : (
             <Input
               id="docker-tag-input"
-              placeholder="e.g. latest, alpine, 16.2"
+              placeholder={t("tagPlaceholder")}
               value={tag}
               onChange={handleCustomTagChange}
               disabled={disabled}

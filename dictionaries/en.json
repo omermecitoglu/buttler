@@ -388,6 +388,16 @@
       "manageAccess": "Can't find your repository? Configure repository access on GitHub",
       "privateBadge": "Private"
     },
+    "dockerhubSource": {
+      "imageLabel": "Docker Image Name",
+      "imagePlaceholder": "e.g. redis, nginx, postgres",
+      "loadingTags": "Looking up tags...",
+      "tagLabel": "Image Tag / Version",
+      "tagPlaceholder": "e.g. latest, alpine, 16.2",
+      "enterCustomTag": "Enter custom tag",
+      "chooseSuggestedTag": "Choose from suggested tags",
+      "customTag": "Custom tag..."
+    },
     "generalSection": {
       "title": "General Settings",
       "nameLabel": "Service Name",
