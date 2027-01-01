@@ -186,7 +186,8 @@ const VolumeMountsRepeater = ({
                     </Label>
                     <Select
                       id={`vol-source-${index}`}
-                      className="h-8 w-28 shrink-0 text-xs"
+                      size="sm"
+                      className="w-28 shrink-0"
                       value={isExisting ? "existing" : "new"}
                       onChange={e => handleChange(index, "source", e.target.value)}
                       disabled={disabled}
@@ -200,7 +201,8 @@ const VolumeMountsRepeater = ({
                     {isExisting ? (
                       <Select
                         id={`vol-name-${index}`}
-                        className="h-8 min-w-0 text-xs"
+                        size="sm"
+                        className="min-w-0"
                         value={item.name ?? ""}
                         onChange={e => handleChange(index, "name", e.target.value)}
                         disabled={disabled}

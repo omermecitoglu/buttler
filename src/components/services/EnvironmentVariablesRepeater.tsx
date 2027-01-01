@@ -435,7 +435,7 @@ const EnvironmentVariablesRepeater = ({
                       </Label>
                       <Select
                         id={`env-scope-${index}`}
-                        className="h-8 text-xs"
+                        size="sm"
                         value={item.scope}
                         onChange={e => handleChange(index, { scope: e.target.value as EnvironmentVariableScope })}
                         disabled={disabled}

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { type ChangeEvent, useId, useState } from "react";
 import type { ImportServicesResult } from "~/actions/service";
 import Button from "~/components/ui/button";
+import FileInput from "~/components/ui/file-input";
 import Label from "~/components/ui/label";
 import Modal from "~/components/ui/modal";
 import { useRouter } from "~/i18n/navigation";
@@ -103,13 +104,11 @@ const ImportServicesModal = ({ action }: ImportServicesModalProps) => {
               <p className="text-sm text-slate-400">{t("description")}</p>
               <div className="flex flex-col gap-2">
                 <Label htmlFor={inputId}>{t("file")}</Label>
-                <input
+                <FileInput
                   id={inputId}
-                  type="file"
                   accept="application/json,.json"
                   disabled={isImporting}
                   onChange={handleFile}
-                  className="text-sm text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-slate-200"
                 />
               </div>
               {isImporting && <p className="text-sm text-slate-400">{t("importing")}</p>}

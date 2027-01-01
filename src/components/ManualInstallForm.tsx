@@ -1,12 +1,13 @@
 "use client";
 
-import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { type ChangeEvent, useActionState, useState } from "react";
 import { type InstallState, installApp } from "~/actions/install";
 import Button from "~/components/ui/button";
+import FileInput from "~/components/ui/file-input";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import Textarea from "~/components/ui/textarea";
 
 const initialState: InstallState = {};
 
@@ -64,7 +65,7 @@ const ManualInstallForm = ({ publicOrigin }: ManualInstallFormProps) => {
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="privateKey">{t("privateKeyLabel")}</Label>
-        <textarea
+        <Textarea
           id="privateKey"
           name="privateKey"
           rows={5}
@@ -72,24 +73,14 @@ const ManualInstallForm = ({ publicOrigin }: ManualInstallFormProps) => {
           onChange={e => setPrivateKey(e.target.value)}
           placeholder={t("privateKeyPlaceholder")}
           spellCheck={false}
-          className={cn(
-            "w-full rounded-md border border-slate-700 bg-slate-900/90 px-3 py-2 font-mono text-xs text-slate-100",
-            "placeholder:text-slate-500 shadow-xs hover:border-slate-600",
-            "focus:border-slate-400 focus:outline-slate-400 focus-visible:outline-slate-400",
-          )}
+          className="font-mono text-xs"
         />
-        <input
+        <FileInput
           id="privateKeyFile"
           name="privateKeyFile"
-          type="file"
           accept=".pem,application/x-pem-file"
           onChange={handlePrivateKeyFile}
           aria-label={t("privateKeyFileLabel")}
-          className={cn(
-            "block w-full text-xs text-slate-400",
-            "file:mr-3 file:rounded-md file:border-0 file:bg-slate-800 file:px-3 file:py-1.5",
-            "file:text-xs file:font-medium file:text-slate-200 hover:file:bg-slate-700",
-          )}
         />
         <p className="text-xs text-slate-500">
           {t("privateKeyHelp")}
