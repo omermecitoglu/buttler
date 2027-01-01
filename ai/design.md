@@ -47,6 +47,25 @@ npm install tailwindcss @omer-x/tailwind-ui-kit@alpha @base-ui/react @omer-x/nex
 - **Default exports only**: Use single default exports (`export default Component;`) for UI components, avoiding dual named exports.
 - **Component Naming & Location**: Component names are always PascalCase, including the file names (e.g. `GitHubSourcePicker.tsx`). Never put components directly in the root of `src/components/` or inside route folders in `src/app/`. Organize components by purpose in subdirectories: `src/components/{purpose}/{ComponentName}.tsx` (e.g. `src/components/services/GitHubSourcePicker.tsx`). Primitives remain in `src/components/ui/`.
 
+### Shared Components
+
+Use these instead of styling an element again, so the same thing looks the same everywhere:
+
+| File in `src/components/ui/` | Use it for |
+|---|---|
+| `button.tsx`, `submit-button.tsx` | Buttons. Pass the icon with `icon` and a running action with `pending`, and keep the gaps of the kit |
+| `remove-button.tsx` | The trash button of a row in a form |
+| `input.tsx`, `textarea.tsx`, `select.tsx`, `file-input.tsx` | Fields. Fields and buttons of the same `size` have the same height |
+| `checkbox.tsx` | A checkbox with its `label` and `description`. It's a native one, because `BaseCheckbox` also submits a value while it's unchecked |
+| `alert.tsx` | Error, warning and success boxes |
+| `modal.tsx` | Every dialog, with its title, close button and backdrop |
+| `card.tsx` | The sections of a page |
+| `linkStyles.ts` | `textLinkClass` in a text, `navLinkClass` for a link with an icon, `titleLinkClass` for the name of an item |
+
+- A link that looks like a button is `<Button render={<Link href="…" />} nativeButton={false}>`, never a `Button` inside a `Link`.
+- A box inside a card or a modal is `rounded-lg border border-slate-800 bg-slate-950/50 p-4`.
+- The sections of a page are `gap-6` apart.
+
 ### 3. Purposeful Color Scales (Refactoring UI Principles)
 - Base primary brand colors and semantic accents (success, warning, danger, info) on cohesive 100–900 scales.
 - Prioritize visual hierarchy, perceptual color balance, and WCAG accessibility contrast across normal, hover, active, focus-visible, and disabled states.
@@ -191,7 +210,7 @@ const schema = z.object({ email: z.string().email() });
 | `BaseDrawer` | A panel that slides in from an edge (`swipeDirection`). The mobile menu (`MobileHeader`) is one |
 
 > [!TIP]
-> The modals keep their own sizes and colors in `className`, and `renderBackdrop={<div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs" />}`.
+> `Modal` (`src/components/ui/modal.tsx`) wraps `BaseDialog`. The kit's backdrop has its own color and opacity, so a background color on `renderBackdrop` would be faded twice.
 
 ### `@omer-x/tailwind-ui-kit/feedback` and `/overlay`
 

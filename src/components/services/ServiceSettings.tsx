@@ -55,7 +55,7 @@ const ServiceSettings = async ({ params }: ServiceSettingsProps) => {
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <Card className="flex flex-col gap-6 p-6">
         <div>
           <h2 className="text-base font-semibold text-slate-100">{t("internetAccess.title")}</h2>

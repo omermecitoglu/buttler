@@ -131,7 +131,7 @@ const DockerHubSourcePicker = ({
           </Label>
           {isLoadingTags && (
             <span className="flex items-center gap-1 text-xs text-slate-400">
-              <FontAwesomeIcon icon={faSpinner} spin className="text-xs" />
+              <FontAwesomeIcon icon={faSpinner} spinPulse />
               Looking up tags...
             </span>
           )}

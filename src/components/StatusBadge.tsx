@@ -49,7 +49,7 @@ const StatusBadge = ({ status, label, className }: StatusBadgeProps) => {
       ])}
     >
       {status === "building" || status === "pulling" ? (
-        <FontAwesomeIcon icon={faSpinner} className="size-2.5 animate-spin" />
+        <FontAwesomeIcon icon={faSpinner} spinPulse className="size-2.5" />
       ) : status === "restarting" ? (
         <FontAwesomeIcon icon={faRotate} className="size-2.5 animate-spin" />
       ) : (

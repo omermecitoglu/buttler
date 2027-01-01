@@ -164,7 +164,7 @@ const LogViewer = ({
         role="log"
         aria-live="off"
         onScroll={handleScroll}
-        className="h-[60dvh] overflow-y-auto rounded-xl border border-slate-800/80 bg-slate-950 py-3 font-mono text-xs leading-relaxed"
+        className="h-[60dvh] overflow-y-auto rounded-lg border border-slate-800 bg-slate-950 py-3 font-mono text-xs leading-relaxed"
       >
         {visibleLines.length > 0
           ? visibleLines.map(line => <ContainerLogLine key={line.number} line={line} />)
