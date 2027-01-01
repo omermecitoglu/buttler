@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Button from "~/components/ui/button";
+import Checkbox from "~/components/ui/checkbox";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
 
@@ -78,21 +79,12 @@ const ManifestForm = ({ publicOrigin, localOrigin }: ManifestFormProps) => {
           {t("organizationHelp")}
         </p>
       </div>
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-2">
-          <input
-            id="isPublic"
-            type="checkbox"
-            checked={isPublic}
-            onChange={e => setIsPublic(e.target.checked)}
-            className="size-4 rounded border-slate-700 bg-slate-900 accent-slate-400"
-          />
-          <Label htmlFor="isPublic">{t("publicLabel")}</Label>
-        </div>
-        <p className="text-xs text-slate-500">
-          {t("publicHelp")}
-        </p>
-      </div>
+      <Checkbox
+        label={t("publicLabel")}
+        description={t("publicHelp")}
+        checked={isPublic}
+        onChange={e => setIsPublic(e.target.checked)}
+      />
       <Button type="submit" size="md" className="w-full">
         {t("submit")}
       </Button>

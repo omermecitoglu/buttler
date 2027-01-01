@@ -1,10 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import RecreateSubmit, { getRecreateHelpKey } from "~/components/services/RecreateSubmit";
+import Checkbox from "~/components/ui/checkbox";
 import Form from "~/components/ui/form";
-import Label from "~/components/ui/label";
 import PendingFieldset from "~/components/ui/pending-fieldset";
 import { DEVICE_KINDS, type DeviceKind } from "~/core/devices";
 import type { ContainerState } from "~/utils/containerState";
@@ -19,7 +19,6 @@ export type DevicesFormProps = {
 const DevicesForm = ({ action, devices, containerState }: DevicesFormProps) => {
   const t = useTranslations("ServicePage.settings.devices");
   const tRecreate = useTranslations("Recreate");
-  const id = useId();
   const [selected, setSelected] = useState<DeviceKind[]>(devices);
   const [recreate, setRecreate] = useState(false);
   const canRecreate = containerState === "running";
@@ -45,19 +44,13 @@ const DevicesForm = ({ action, devices, containerState }: DevicesFormProps) => {
       <input type="hidden" name="devices" value={JSON.stringify(DEVICE_KINDS.filter(kind => selected.includes(kind)))} />
       <PendingFieldset className="flex flex-col gap-4">
         {DEVICE_KINDS.map(kind => (
-          <div key={kind} className="flex items-start gap-2">
-            <input
-              id={`${id}-${kind}`}
-              type="checkbox"
-              checked={selected.includes(kind)}
-              onChange={event => toggle(kind, event.target.checked)}
-              className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
-            />
-            <div>
-              <Label htmlFor={`${id}-${kind}`} className="font-normal tracking-normal normal-case">{t(`kinds.${kind}.label`)}</Label>
-              <p className="mt-1 text-xs text-slate-500">{t(`kinds.${kind}.description`)}</p>
-            </div>
-          </div>
+          <Checkbox
+            key={kind}
+            label={t(`kinds.${kind}.label`)}
+            description={t(`kinds.${kind}.description`)}
+            checked={selected.includes(kind)}
+            onChange={event => toggle(kind, event.target.checked)}
+          />
         ))}
       </PendingFieldset>
       <RecreateSubmit

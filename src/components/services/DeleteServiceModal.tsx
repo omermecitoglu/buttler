@@ -3,10 +3,9 @@
 import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslations } from "next-intl";
-import { useId } from "react";
 import ConfirmActionModal from "~/components/ConfirmActionModal";
 import Button from "~/components/ui/button";
-import Label from "~/components/ui/label";
+import Checkbox from "~/components/ui/checkbox";
 import type { ServiceVolume } from "~/data/services";
 import type { FormAction } from "@omer-x/next-form-actions";
 
@@ -21,7 +20,6 @@ export type DeleteServiceModalProps = {
 
 const DeleteServiceModal = ({ action, volumes, inheritors, name, disabled }: DeleteServiceModalProps) => {
   const t = useTranslations("ServicePage.delete");
-  const idPrefix = useId();
 
   const handleAction: typeof action = (state, formData) => {
     // Read from the form, because it's reset after a failure. What is submitted must be what is seen.
@@ -62,25 +60,22 @@ const DeleteServiceModal = ({ action, volumes, inheritors, name, disabled }: Del
           <p aria-hidden className="text-sm font-semibold text-slate-200">{t("volumes")}</p>
           <p className="mt-1 text-xs text-slate-500">{t("volumesHelp")}</p>
           <ul className="mt-3 space-y-2">
-            {volumes.map(({ name: volume, keptAs }, index) => {
-              const id = `${idPrefix}-${index}`;
-              return (
-                <li key={volume} className="flex items-center gap-2">
-                  <input
-                    id={id}
-                    type="checkbox"
-                    name="chosenVolume"
-                    value={volume}
-                    disabled={keptAs !== null}
-                    className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-rose-500"
-                  />
-                  <Label htmlFor={id} className="min-w-0 font-mono font-normal tracking-normal break-all normal-case">
-                    {volume}
-                    {keptAs && <span className="ml-2 font-sans text-slate-500">{t(`keptAs.${keptAs}`)}</span>}
-                  </Label>
-                </li>
-              );
-            })}
+            {volumes.map(({ name: volume, keptAs }) => (
+              <li key={volume}>
+                <Checkbox
+                  name="chosenVolume"
+                  value={volume}
+                  disabled={keptAs !== null}
+                  labelClassName="font-mono break-all"
+                  label={(
+                    <>
+                      {volume}
+                      {keptAs && <span className="ml-2 font-sans text-slate-500">{t(`keptAs.${keptAs}`)}</span>}
+                    </>
+                  )}
+                />
+              </li>
+            ))}
           </ul>
         </fieldset>
       )}

@@ -1,10 +1,10 @@
 "use client";
 
 import { useFormSubmission } from "@omer-x/tailwind-ui-kit/form";
-import { type ReactNode, useId } from "react";
 import Button, { type ButtonProps } from "~/components/ui/button";
-import Label from "~/components/ui/label";
+import Checkbox from "~/components/ui/checkbox";
 import type { ContainerState } from "~/utils/containerState";
+import type { ReactNode } from "react";
 
 export type RecreateOption = {
   /** The field that is sent with "on" when it's checked */
@@ -30,7 +30,6 @@ export type RecreateSubmitProps = {
 
 /** The submit button of a form with the checkboxes that decide whether it recreates containers */
 const RecreateSubmit = ({ options, help, submitLabel, pendingLabel, submitProps, children }: RecreateSubmitProps) => {
-  const idPrefix = useId();
   const { pending } = useFormSubmission();
 
   return (
@@ -38,20 +37,14 @@ const RecreateSubmit = ({ options, help, submitLabel, pendingLabel, submitProps,
       {help && <p className="text-xs text-slate-500">{help}</p>}
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 sm:ml-auto">
         {options.map(option => (
-          <div key={option.name} className="flex min-w-0 items-center gap-2">
-            <input
-              id={`${idPrefix}-${option.name}`}
-              type="checkbox"
-              name={option.name}
-              checked={option.checked}
-              onChange={event => option.onChange(event.target.checked)}
-              disabled={pending}
-              className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
-            />
-            <Label htmlFor={`${idPrefix}-${option.name}`} className="font-normal tracking-normal normal-case">
-              {option.label}
-            </Label>
-          </div>
+          <Checkbox
+            key={option.name}
+            name={option.name}
+            label={option.label}
+            checked={option.checked}
+            onChange={event => option.onChange(event.target.checked)}
+            disabled={pending}
+          />
         ))}
         <div className="flex shrink-0 gap-2">
           {children}

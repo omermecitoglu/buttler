@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import RecreateSubmit, { getRecreateHelpKey } from "~/components/services/RecreateSubmit";
+import Checkbox from "~/components/ui/checkbox";
 import Form from "~/components/ui/form";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
@@ -91,18 +92,11 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
     }
     return (
       <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <input
-            id={`${idPrefix}-${linkId}-inherits`}
-            type="checkbox"
-            checked={state.inherits}
-            onChange={event => update(linkId, state, { inherits: event.target.checked })}
-            className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
-          />
-          <Label htmlFor={`${idPrefix}-${linkId}-inherits`} className="font-normal tracking-normal normal-case">
-            {t("inherit", { name: inheritance.sourceName })}
-          </Label>
-        </div>
+        <Checkbox
+          label={t("inherit", { name: inheritance.sourceName })}
+          checked={state.inherits}
+          onChange={event => update(linkId, state, { inherits: event.target.checked })}
+        />
         {state.inherits && inheritance.variables.length > 0 && (
           <ul className="space-y-2 pl-6">
             {inheritance.variables.map(variable => {
