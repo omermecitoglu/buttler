@@ -7,6 +7,7 @@ import CloudflareZones from "~/components/settings/CloudflareZones";
 import ConnectCloudflareForm from "~/components/settings/ConnectCloudflareForm";
 import DisconnectCloudflareModal from "~/components/settings/DisconnectCloudflareModal";
 import LeftoverDomains from "~/components/settings/LeftoverDomains";
+import Alert from "~/components/ui/alert";
 import Card from "~/components/ui/card";
 import { getConnectionState } from "~/core/cloudflare/connection";
 import { isThroughTunnel, loadZones } from "~/data/cloudflare";
@@ -44,9 +45,7 @@ const CloudflareSettings = async ({ searchParams }: CloudflareSettingsProps) => 
         )}
       </div>
       {state !== "connected" && <CloudflareError error={error} />}
-      {state === "lost" && (
-        <p className="rounded-md border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-400">{t("lost")}</p>
-      )}
+      {state === "lost" && <Alert type="warning">{t("lost")}</Alert>}
       {state === "connected" ? (
         <>
           <CloudflareZones zones={zones} />

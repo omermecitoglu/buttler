@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslations } from "next-intl";
 import { type ChangeEvent, useId, useState } from "react";
 import type { ImportServicesResult } from "~/actions/service";
+import Alert from "~/components/ui/alert";
 import Button from "~/components/ui/button";
 import FileInput from "~/components/ui/file-input";
 import Label from "~/components/ui/label";
@@ -78,9 +79,9 @@ const ImportServicesModal = ({ action }: ImportServicesModalProps) => {
         <div className="flex flex-col gap-6">
           {imported ? (
             <div className="flex flex-col gap-4 text-sm">
-              <p className="rounded-md border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-emerald-400">
+              <Alert type="success">
                 {t("imported", { count: imported.deployed.length + imported.waiting.length })}
-              </p>
+              </Alert>
               {imported.deployed.length > 0 && (
                 <div>
                   <p className="font-semibold text-slate-200">{t("deployed")}</p>
@@ -112,18 +113,16 @@ const ImportServicesModal = ({ action }: ImportServicesModalProps) => {
                 />
               </div>
               {isImporting && <p className="text-sm text-slate-400">{t("importing")}</p>}
-              {error && (
-                <p className="rounded-md border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">{error}</p>
-              )}
+              {error && <Alert type="error">{error}</Alert>}
               {result !== null && result !== "failed" && result.status === "conflicts" && (
-                <div className="rounded-md border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">
+                <Alert type="error">
                   <p className="font-semibold">{t("conflicts.title")}</p>
                   <ul className="mt-2 list-disc space-y-1 pl-5">
                     {result.conflicts.map(conflict => (
                       <li key={JSON.stringify(conflict)}>{describeConflict(conflict)}</li>
                     ))}
                   </ul>
-                </div>
+                </Alert>
               )}
             </>
           )}

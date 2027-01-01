@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import Alert from "~/components/ui/alert";
 
 type KnownError = "access_denied" | "invalid_state" | "failed";
 
@@ -15,9 +16,7 @@ export type CloudflareErrorProps = {
 const CloudflareError = async ({ error }: CloudflareErrorProps) => {
   if (!isKnownError(error)) return null;
   const t = await getTranslations("SettingsPage.cloudflare.errors");
-  return (
-    <p className="rounded-md border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">{t(error)}</p>
-  );
+  return <Alert type="error">{t(error)}</Alert>;
 };
 
 export default CloudflareError;
