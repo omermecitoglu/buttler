@@ -3,7 +3,6 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons/faCheck";
 import { faClipboard } from "@fortawesome/free-solid-svg-icons/faClipboard";
 import { faCopy } from "@fortawesome/free-solid-svg-icons/faCopy";
-import { faKey } from "@fortawesome/free-solid-svg-icons/faKey";
 import { faLock } from "@fortawesome/free-solid-svg-icons/faLock";
 import { faLockOpen } from "@fortawesome/free-solid-svg-icons/faLockOpen";
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
@@ -12,9 +11,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useToast } from "@omer-x/tailwind-ui-kit/feedback";
 import { cn } from "cn";
 import { type ClipboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import RepeaterSection from "~/components/services/RepeaterSection";
 import Button from "~/components/ui/button";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import RemoveButton from "~/components/ui/remove-button";
 import Select from "~/components/ui/select";
 import Textarea from "~/components/ui/textarea";
 import { type EnvironmentVariableScope, environmentVariableScopes } from "~/core/environment-variables";
@@ -65,7 +66,8 @@ export type EnvironmentVariablesRepeaterProps = {
   /** Whether the service has a build step, which the variables can be used in */
   hasBuild?: boolean,
   labels?: EnvironmentVariablesRepeaterLabels,
-  className?: string,
+  /** A section of a page, instead of a box inside a modal */
+  isCard?: boolean,
 };
 
 const createEmptyVariable = (): EnvironmentVariableItem => ({
@@ -104,7 +106,7 @@ const EnvironmentVariablesRepeater = ({
   disabled = false,
   hasBuild = true,
   labels,
-  className,
+  isCard,
 }: EnvironmentVariablesRepeaterProps) => {
   const [internalItems, setInternalItems] = useState<EnvironmentVariableItem[]>(controlledItems ?? []);
 
@@ -280,22 +282,16 @@ const EnvironmentVariablesRepeater = ({
   const emptyMessage = labels?.emptyMessage ?? "No environment variables configured.";
 
   const columns = hasBuild
-    ? "grid-cols-[1fr_auto_1fr_7rem_2.5rem_2.5rem]"
-    : "grid-cols-[1fr_auto_1fr_2.5rem_2.5rem]";
+    ? "grid-cols-[1fr_auto_1fr_7rem_2.5rem_2rem]"
+    : "grid-cols-[1fr_auto_1fr_2.5rem_2rem]";
 
   return (
-    <div className={cn("space-y-3 rounded-lg border border-slate-800 bg-slate-900/50 p-4", className)}>
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <FontAwesomeIcon icon={faKey} className="size-4 text-slate-400" />
-            <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
-          </div>
-          {description && (
-            <p className="mt-0.5 text-xs text-slate-400">{description}</p>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
+    <RepeaterSection
+      title={title}
+      description={description}
+      isCard={isCard}
+      actions={(
+        <>
           <Button
             type="button"
             variant="ghost"
@@ -329,8 +325,9 @@ const EnvironmentVariablesRepeater = ({
             <FontAwesomeIcon icon={faPlus} className="size-3" />
             <span>{addButton}</span>
           </Button>
-        </div>
-      </div>
+        </>
+      )}
+    >
       {isEmpty ? (
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-slate-800 py-6 text-center">
           <p className="text-xs text-slate-500">{emptyMessage}</p>
@@ -449,27 +446,19 @@ const EnvironmentVariablesRepeater = ({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="xs"
+                    size="sm"
                     onClick={() => handleChange(index, { isSecret: !item.isSecret })}
                     disabled={disabled}
                     aria-label={secretLabel}
                     aria-pressed={item.isSecret}
                     title={secretLabel}
-                    className={item.isSecret ? "text-amber-400 hover:text-amber-300" : "text-slate-500 hover:text-slate-200"}
-                  >
-                    <FontAwesomeIcon icon={item.isSecret ? faLock : faLockOpen} className="size-3.5" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => handleRemove(index)}
-                    disabled={disabled}
-                    aria-label={removeButton}
-                    className="text-slate-400 hover:bg-rose-500/10 hover:text-rose-400"
-                  >
-                    <FontAwesomeIcon icon={faTrash} className="size-3.5" />
-                  </Button>
+                    icon={<FontAwesomeIcon icon={item.isSecret ? faLock : faLockOpen} className="size-3.5" />}
+                    className={cn(
+                      "justify-self-center",
+                      item.isSecret ? "text-amber-400 hover:text-amber-300" : "text-slate-500 hover:text-slate-200",
+                    )}
+                  />
+                  <RemoveButton label={removeButton} onClick={() => handleRemove(index)} disabled={disabled} />
                 </div>
                 {item.note && <p className="px-1 text-xs text-sky-400">{item.note}</p>}
               </div>
@@ -480,7 +469,7 @@ const EnvironmentVariablesRepeater = ({
           )}
         </div>
       )}
-    </div>
+    </RepeaterSection>
   );
 };
 

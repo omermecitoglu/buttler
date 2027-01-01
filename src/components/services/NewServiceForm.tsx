@@ -323,12 +323,14 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
       </Card>
       {/* Port Mappings Section */}
       <PortMappingsRepeater
+        isCard
         items={ports}
         onChange={setPorts}
         labels={labels.ports}
       />
       {/* Environment Variables Section */}
       <EnvironmentVariablesRepeater
+        isCard
         items={envVars}
         onChange={setEnvVars}
         hasBuild={sourceType === "github"}
@@ -346,6 +348,7 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
       <NewServiceLinks items={links} onChange={setLinks} options={linkOptions} />
       {/* Volume Mounts Section */}
       <VolumeMountsRepeater
+        isCard
         items={volumes}
         onChange={setVolumes}
         labels={labels.volumes}
