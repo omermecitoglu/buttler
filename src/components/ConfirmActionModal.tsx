@@ -102,9 +102,14 @@ const ConfirmActionModal = ({
             <BaseDialog.Title className="min-w-0 truncate text-base font-semibold text-slate-100">
               {title}
             </BaseDialog.Title>
-            <Button size="xs" variant="ghost" onClick={close} iconOnly aria-label={t("close")} className="size-7 shrink-0">
-              <FontAwesomeIcon icon={faXmark} className="size-3.5" />
-            </Button>
+            <Button
+              size="xs"
+              variant="ghost"
+              onClick={close}
+              icon={<FontAwesomeIcon icon={faXmark} className="size-3.5" />}
+              aria-label={t("close")}
+              className="shrink-0"
+            />
           </div>
           <div className="overflow-y-auto p-6">
             <Form action={action} messages={messages} onResult={handleResult} className="flex w-full flex-col items-stretch gap-6">

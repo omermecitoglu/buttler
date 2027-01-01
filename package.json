@@ -64,7 +64,7 @@
     "@grpc/grpc-js": "^1.14.7",
     "@omer-x/next-form-actions": "^2.0.0-alpha.2",
     "@omer-x/next-utils": "^1.2.0",
-    "@omer-x/tailwind-ui-kit": "^1.0.0-alpha.66",
+    "@omer-x/tailwind-ui-kit": "^1.0.0-alpha.75",
     "cn": "^0.5.2",
     "commander": "^15.1.0",
     "d3-force": "^3.0.1",
