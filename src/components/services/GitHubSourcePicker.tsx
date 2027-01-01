@@ -2,13 +2,13 @@
 import { faGithub } from "@fortawesome/free-brands-svg-icons/faGithub";
 import { faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons/faArrowUpRightFromSquare";
 import { faArrowsRotate } from "@fortawesome/free-solid-svg-icons/faArrowsRotate";
-import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons/faCircleExclamation";
 import { faCodeBranch } from "@fortawesome/free-solid-svg-icons/faCodeBranch";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import Alert from "~/components/ui/alert";
 import Button from "~/components/ui/button";
 import Label from "~/components/ui/label";
 import Select from "~/components/ui/select";
@@ -180,32 +180,25 @@ const GitHubSourcePicker = ({
           )}
         </div>
         {errorMessage ? (
-          <div className="flex items-center justify-between rounded-md border border-rose-800/60 bg-rose-950/40 px-3 py-2 text-xs text-rose-300">
+          <Alert type="error" className="flex items-center justify-between gap-4">
             <span>{errorMessage}</span>
             <Button
               type="button"
-              size="sm"
+              size="xs"
               variant="ghost"
               onClick={loadRepositories}
-              className="text-xs text-rose-300 hover:text-rose-100"
-            >
-              <FontAwesomeIcon icon={faArrowsRotate} className="size-3" />
-            </Button>
-          </div>
+              icon={<FontAwesomeIcon icon={faArrowsRotate} className="size-3.5" />}
+              aria-label={t("notConnected.refreshButton")}
+              className="shrink-0 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+            />
+          </Alert>
         ) : !isConnected ? (
-          <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-4 space-y-3">
-            <div className="flex items-start gap-3">
-              <FontAwesomeIcon icon={faCircleExclamation} className="size-5 text-amber-400 mt-0.5 shrink-0" />
-              <div className="space-y-1">
-                <h3 className="text-sm font-medium text-amber-200">
-                  {t("notConnected.title")}
-                </h3>
-                <p className="text-xs text-amber-300/80 leading-relaxed">
-                  {t("notConnected.description")}
-                </p>
-              </div>
+          <Alert type="warning" className="space-y-3">
+            <div className="space-y-1">
+              <p className="font-semibold">{t("notConnected.title")}</p>
+              <p className="text-xs leading-relaxed">{t("notConnected.description")}</p>
             </div>
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-2">
               {installationUrl && (
                 <a href={installationUrl}>
                   <Button type="button" size="sm" variant="primary" className="gap-1.5 text-xs">
@@ -226,7 +219,7 @@ const GitHubSourcePicker = ({
                 <span>{t("notConnected.refreshButton")}</span>
               </Button>
             </div>
-          </div>
+          </Alert>
         ) : (
           <>
             <Select

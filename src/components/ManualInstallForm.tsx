@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type ChangeEvent, useActionState, useState } from "react";
 import { type InstallState, installApp } from "~/actions/install";
+import Alert from "~/components/ui/alert";
 import Button from "~/components/ui/button";
 import FileInput from "~/components/ui/file-input";
 import Input from "~/components/ui/input";
@@ -109,11 +110,7 @@ const ManualInstallForm = ({ publicOrigin }: ManualInstallFormProps) => {
           placeholder={t("webhookSecretPlaceholder")}
         />
       </div>
-      {state.error && (
-        <p role="alert" className="text-sm text-red-400">
-          {t(`errors.${state.error}`)}
-        </p>
-      )}
+      {state.error && <Alert type="error">{t(`errors.${state.error}`)}</Alert>}
       <div className="pt-2">
         <Button type="submit" variant="secondary" size="md" className="w-full" disabled={pending}>
           {pending ? t("submitting") : t("submit")}

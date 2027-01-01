@@ -1,11 +1,11 @@
 import { faGithub } from "@fortawesome/free-brands-svg-icons/faGithub";
-import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons/faCircleExclamation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { parseSearchParams } from "@omer-x/next-utils/search-params";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import z from "zod";
+import Alert from "~/components/ui/alert";
 import Button from "~/components/ui/button";
 import Card from "~/components/ui/card";
 import { getSetting } from "~/core/settings";
@@ -32,14 +32,7 @@ async function LoginErrorMessage({ searchParams }: LoginErrorMessageProps) {
   ]);
   if (!error) return null;
 
-  const errorMessage = t(`errors.${error}`);
-
-  return (
-    <div className="mb-6 flex items-start gap-3 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3.5 text-sm text-rose-300">
-      <FontAwesomeIcon icon={faCircleExclamation} className="mt-0.5 size-4 shrink-0 text-rose-400" />
-      <p>{errorMessage}</p>
-    </div>
-  );
+  return <Alert type="error" className="mb-6">{t(`errors.${error}`)}</Alert>;
 }
 
 /** A plain link, the route sets the state of the login and redirects to GitHub */
