@@ -22,12 +22,15 @@ const EmptyServicesState = ({
     <h3 className="mt-4 text-base font-semibold text-slate-100">{title}</h3>
     <p className="mt-1.5 max-w-sm text-sm text-slate-400">{description}</p>
     <div className="mt-6">
-      <Link href="/services/new">
-        <Button variant="primary" size="sm" className="gap-2">
-          <FontAwesomeIcon icon={faPlus} className="size-3" />
-          <span>{actionLabel}</span>
-        </Button>
-      </Link>
+      <Button
+        variant="primary"
+        size="sm"
+        icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
+        render={<Link href="/services/new" />}
+        nativeButton={false}
+      >
+        {actionLabel}
+      </Button>
     </div>
   </div>
 );

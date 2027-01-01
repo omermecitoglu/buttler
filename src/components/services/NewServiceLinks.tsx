@@ -77,9 +77,14 @@ const NewServiceLinks = ({ items, onChange, options }: NewServiceLinksProps) => 
               {candidates.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
             </Select>
           </div>
-          <Button type="button" variant="secondary" size="md" onClick={add} className="gap-2">
-            <FontAwesomeIcon icon={faPlus} className="size-3" />
-            <span>{t("add")}</span>
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={add}
+            icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
+          >
+            {t("add")}
           </Button>
         </div>
       )}

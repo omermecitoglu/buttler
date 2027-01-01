@@ -298,10 +298,10 @@ const EnvironmentVariablesRepeater = ({
             size="xs"
             onClick={handleCopy}
             disabled={!internalItems.some(item => item.key.trim() !== "")}
-            className="gap-1.5 text-slate-400 hover:text-slate-200"
+            className="text-slate-400 hover:text-slate-200"
+            icon={<FontAwesomeIcon icon={copied ? faCheck : faCopy} className="size-3" />}
           >
-            <FontAwesomeIcon icon={copied ? faCheck : faCopy} className="size-3" />
-            <span>{copied ? copiedButton : copyButton}</span>
+            {copied ? copiedButton : copyButton}
           </Button>
           <Button
             type="button"
@@ -309,10 +309,10 @@ const EnvironmentVariablesRepeater = ({
             size="xs"
             onClick={() => updateItems([])}
             disabled={disabled || internalItems.length === 0}
-            className="gap-1.5 text-slate-400 hover:bg-rose-500/10 hover:text-rose-400"
+            className="text-slate-400 hover:bg-rose-500/10 hover:text-rose-400"
+            icon={<FontAwesomeIcon icon={faTrash} className="size-3" />}
           >
-            <FontAwesomeIcon icon={faTrash} className="size-3" />
-            <span>{clearButton}</span>
+            {clearButton}
           </Button>
           <Button
             type="button"
@@ -320,10 +320,9 @@ const EnvironmentVariablesRepeater = ({
             size="xs"
             onClick={handleAdd}
             disabled={disabled}
-            className="gap-1.5"
+            icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
           >
-            <FontAwesomeIcon icon={faPlus} className="size-3" />
-            <span>{addButton}</span>
+            {addButton}
           </Button>
         </>
       )}
@@ -339,9 +338,9 @@ const EnvironmentVariablesRepeater = ({
               onClick={handleAdd}
               disabled={disabled}
               className="text-slate-400 hover:text-slate-200"
+              icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
             >
-              <FontAwesomeIcon icon={faPlus} className="mr-1 size-3" />
-              <span>{addButton}</span>
+              {addButton}
             </Button>
             {clipboardContent !== "other" && (
               <Button
@@ -350,10 +349,10 @@ const EnvironmentVariablesRepeater = ({
                 size="xs"
                 onClick={handlePasteFromClipboard}
                 disabled={disabled}
-                className="gap-1.5 text-slate-400 hover:text-slate-200"
+                className="text-slate-400 hover:text-slate-200"
+                icon={<FontAwesomeIcon icon={faClipboard} className="size-3" />}
               >
-                <FontAwesomeIcon icon={faClipboard} className="size-3" />
-                <span>{pasteButton}</span>
+                {pasteButton}
               </Button>
             )}
           </div>

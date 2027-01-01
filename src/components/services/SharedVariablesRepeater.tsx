@@ -137,10 +137,9 @@ const SharedVariablesRepeater = ({ items, onChange, source, disabled }: SharedVa
           size="xs"
           onClick={() => onChange([...items, { uid: crypto.randomUUID(), key: "", template: "" }])}
           disabled={disabled}
-          className="gap-1.5"
+          icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
         >
-          <FontAwesomeIcon icon={faPlus} className="size-3" />
-          <span>{t("add")}</span>
+          {t("add")}
         </Button>
       </div>
     </div>

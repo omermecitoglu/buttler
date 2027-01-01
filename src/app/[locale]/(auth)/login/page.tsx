@@ -40,14 +40,14 @@ function GitHubLoginButton({ label }: { label: string }) {
   return (
     <Button
       size="lg"
-      className="w-full justify-center gap-2.5"
+      className="w-full justify-center"
       // The content comes from the button, and a route handler needs a full page load, not the router
       // eslint-disable-next-line jsx-a11y/anchor-has-content, @next/next/no-html-link-for-pages
       render={<a href="/auth/github/login" />}
       nativeButton={false}
+      icon={<FontAwesomeIcon icon={faGithub} className="size-5" />}
     >
-      <FontAwesomeIcon icon={faGithub} className="size-5" />
-      <span>{label}</span>
+      {label}
     </Button>
   );
 }

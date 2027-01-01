@@ -112,7 +112,7 @@ const ManualInstallForm = ({ publicOrigin }: ManualInstallFormProps) => {
       </div>
       {state.error && <Alert type="error">{t(`errors.${state.error}`)}</Alert>}
       <div className="pt-2">
-        <Button type="submit" variant="secondary" size="md" className="w-full" disabled={pending}>
+        <Button type="submit" variant="secondary" size="md" className="w-full">
           {pending ? t("submitting") : t("submit")}
         </Button>
       </div>

@@ -106,27 +106,45 @@ const LogViewer = ({
             variant="outline"
             aria-pressed={autoScroll}
             onClick={() => setAutoScroll(current => !current)}
-            className="gap-1.5"
+            icon={<FontAwesomeIcon icon={autoScroll ? faPause : faPlay} className="size-3 text-slate-400" />}
           >
-            <FontAwesomeIcon icon={autoScroll ? faPause : faPlay} className="size-3 text-slate-400" />
-            <span>{autoScroll ? t("pauseScroll") : t("resumeScroll")}</span>
+            {autoScroll ? t("pauseScroll") : t("resumeScroll")}
           </Button>
-          <Button size="xs" variant="outline" disabled={visibleLines.length === 0} onClick={handleCopy} className="gap-1.5">
-            <FontAwesomeIcon icon={copied ? faCheck : faCopy} className="size-3 text-slate-400" />
-            <span>{copied ? t("copied") : t("copy")}</span>
+          <Button
+            size="xs"
+            variant="outline"
+            disabled={visibleLines.length === 0}
+            onClick={handleCopy}
+            icon={<FontAwesomeIcon icon={copied ? faCheck : faCopy} className="size-3 text-slate-400" />}
+          >
+            {copied ? t("copied") : t("copy")}
           </Button>
-          <Button size="xs" variant="outline" disabled={visibleLines.length === 0} onClick={handleDownload} className="gap-1.5">
-            <FontAwesomeIcon icon={faDownload} className="size-3 text-slate-400" />
-            <span>{t("download")}</span>
+          <Button
+            size="xs"
+            variant="outline"
+            disabled={visibleLines.length === 0}
+            onClick={handleDownload}
+            icon={<FontAwesomeIcon icon={faDownload} className="size-3 text-slate-400" />}
+          >
+            {t("download")}
           </Button>
-          <Button size="xs" variant="outline" disabled={lines.length === 0} onClick={clear} className="gap-1.5">
-            <FontAwesomeIcon icon={faEraser} className="size-3 text-slate-400" />
-            <span>{t("clear")}</span>
+          <Button
+            size="xs"
+            variant="outline"
+            disabled={lines.length === 0}
+            onClick={clear}
+            icon={<FontAwesomeIcon icon={faEraser} className="size-3 text-slate-400" />}
+          >
+            {t("clear")}
           </Button>
           {isEnded && (
-            <Button size="xs" variant="secondary" onClick={reconnect} className="gap-1.5">
-              <FontAwesomeIcon icon={faArrowsRotate} className="size-3 text-slate-400" />
-              <span>{t("reconnect")}</span>
+            <Button
+              size="xs"
+              variant="secondary"
+              onClick={reconnect}
+              icon={<FontAwesomeIcon icon={faArrowsRotate} className="size-3 text-slate-400" />}
+            >
+              {t("reconnect")}
             </Button>
           )}
         </div>

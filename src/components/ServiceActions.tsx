@@ -4,7 +4,6 @@ import { faCloudArrowDown } from "@fortawesome/free-solid-svg-icons/faCloudArrow
 import { faHammer } from "@fortawesome/free-solid-svg-icons/faHammer";
 import { faPlay } from "@fortawesome/free-solid-svg-icons/faPlay";
 import { faRotateRight } from "@fortawesome/free-solid-svg-icons/faRotateRight";
-import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { faStop } from "@fortawesome/free-solid-svg-icons/faStop";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useToast } from "@omer-x/tailwind-ui-kit/feedback";
@@ -84,12 +83,6 @@ const ServiceActions = ({
         ? t("starting")
         : t("start");
 
-  const startIconColor = isPulling
-    ? "text-cyan-400"
-    : isBuilding
-      ? "text-sky-400"
-      : "text-emerald-400";
-
   return (
     <div className="flex flex-wrap items-center gap-2">
       {hasLiveContainer ? (
@@ -108,13 +101,11 @@ const ServiceActions = ({
                   variant="outline"
                   disabled={isDisabled || carriesThisPage}
                   onClick={open}
-                  className="gap-1.5 text-slate-300 hover:text-rose-400 hover:border-rose-500/40"
+                  pending={pendingAction === "stop"}
+                  icon={<FontAwesomeIcon icon={faStop} className="size-3 text-rose-400" />}
+                  className="text-slate-300 hover:border-rose-500/40 hover:text-rose-400"
                 >
-                  <FontAwesomeIcon
-                    icon={pendingAction === "stop" ? faSpinner : faStop}
-                    className={pendingAction === "stop" ? "size-3 animate-spin text-rose-400" : "size-3 text-rose-400"}
-                  />
-                  <span>{pendingAction === "stop" ? t("stopping") : t("stop")}</span>
+                  {pendingAction === "stop" ? t("stopping") : t("stop")}
                 </Button>
               </DisabledReason>
             )}
@@ -129,13 +120,10 @@ const ServiceActions = ({
               variant="secondary"
               disabled={isDisabled || carriesThisPage}
               onClick={() => run("restart")}
-              className="gap-1.5"
+              pending={pendingAction === "restart"}
+              icon={<FontAwesomeIcon icon={faRotateRight} className="size-3 text-slate-400" />}
             >
-              <FontAwesomeIcon
-                icon={pendingAction === "restart" ? faSpinner : faRotateRight}
-                className={pendingAction === "restart" ? "size-3 animate-spin text-slate-400" : "size-3 text-slate-400"}
-              />
-              <span>{pendingAction === "restart" ? t("restarting") : t("restart")}</span>
+              {pendingAction === "restart" ? t("restarting") : t("restart")}
             </Button>
           </DisabledReason>
         </>
@@ -146,13 +134,10 @@ const ServiceActions = ({
             variant="secondary"
             disabled={isDisabled || !isBuilt}
             onClick={() => run("start")}
-            className="gap-1.5"
+            pending={isStartBusy}
+            icon={<FontAwesomeIcon icon={faPlay} className="size-3 text-emerald-400" />}
           >
-            <FontAwesomeIcon
-              icon={isStartBusy ? faSpinner : faPlay}
-              className={isStartBusy ? `size-3 animate-spin ${startIconColor}` : "size-3 text-emerald-400"}
-            />
-            <span>{startButtonLabel}</span>
+            {startButtonLabel}
           </Button>
         </DisabledReason>
       )}
@@ -162,10 +147,9 @@ const ServiceActions = ({
           variant="primary"
           disabled={isDisabled}
           onClick={() => run(type === "github" ? "rebuild" : "redeploy")}
-          className="gap-1.5"
+          icon={<FontAwesomeIcon icon={type === "github" ? faHammer : faCloudArrowDown} className="size-3" />}
         >
-          <FontAwesomeIcon icon={type === "github" ? faHammer : faCloudArrowDown} className="size-3" />
-          <span>{t(type === "github" ? "rebuild" : "redeploy")}</span>
+          {t(type === "github" ? "rebuild" : "redeploy")}
         </Button>
       )}
     </div>

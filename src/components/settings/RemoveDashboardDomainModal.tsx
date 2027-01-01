@@ -33,10 +33,10 @@ const RemoveDashboardDomainModal = ({ action, hostname, isThroughTunnel }: Remov
             variant="outline"
             disabled={isThroughTunnel}
             onClick={open}
-            className="gap-1.5 text-slate-300 hover:border-rose-500/40 hover:text-rose-400"
+            className="text-slate-300 hover:border-rose-500/40 hover:text-rose-400"
+            icon={<FontAwesomeIcon icon={faTrash} className="size-3 text-rose-400" />}
           >
-            <FontAwesomeIcon icon={faTrash} className="size-3 text-rose-400" />
-            <span>{t("removal.button")}</span>
+            {t("removal.button")}
           </Button>
         </DisabledReason>
       )}

@@ -71,9 +71,13 @@ const ImportServicesModal = ({ action }: ImportServicesModalProps) => {
 
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={openModal} className="gap-2">
-        <FontAwesomeIcon icon={faFileImport} className="size-3 text-slate-400" />
-        <span>{t("button")}</span>
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={openModal}
+        icon={<FontAwesomeIcon icon={faFileImport} className="size-3 text-slate-400" />}
+      >
+        {t("button")}
       </Button>
       <Modal open={open} onOpenChange={next => (next ? setOpen(true) : close())} title={t("title")}>
         <div className="flex flex-col gap-6">

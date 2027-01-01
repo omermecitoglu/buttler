@@ -201,23 +201,27 @@ const GitHubSourcePicker = ({
             </div>
             <div className="flex items-center gap-2">
               {installationUrl && (
-                <a href={installationUrl}>
-                  <Button type="button" size="sm" variant="primary" className="gap-1.5 text-xs">
-                    <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="size-3" />
-                    <span>{t("notConnected.installButton")}</span>
-                  </Button>
-                </a>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  icon={<FontAwesomeIcon icon={faArrowUpRightFromSquare} className="size-3" />}
+                  // The content comes from the button
+                  // eslint-disable-next-line jsx-a11y/anchor-has-content
+                  render={<a href={installationUrl} />}
+                  nativeButton={false}
+                >
+                  {t("notConnected.installButton")}
+                </Button>
               )}
               <Button
                 type="button"
                 size="sm"
                 variant="secondary"
                 onClick={loadRepositories}
-                disabled={isLoadingRepos}
-                className="gap-1.5 text-xs"
+                pending={isLoadingRepos}
+                icon={<FontAwesomeIcon icon={faArrowsRotate} className="size-3" />}
               >
-                <FontAwesomeIcon icon={faArrowsRotate} spin={isLoadingRepos} className="size-3" />
-                <span>{t("notConnected.refreshButton")}</span>
+                {t("notConnected.refreshButton")}
               </Button>
             </div>
           </Alert>
