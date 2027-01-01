@@ -29,7 +29,7 @@ const Modal = ({ open, onOpenChange, title, size = "md", children }: ModalProps)
         )}
       >
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-800 px-6 py-4">
-          <BaseDialog.Title className="min-w-0 truncate text-base font-semibold text-slate-100">{title}</BaseDialog.Title>
+          <BaseDialog.Title className="m-0 min-w-0 truncate text-base font-semibold text-slate-100">{title}</BaseDialog.Title>
           <Button
             size="xs"
             variant="ghost"
