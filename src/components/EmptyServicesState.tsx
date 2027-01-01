@@ -19,7 +19,7 @@ const EmptyServicesState = ({
     <div className="flex size-14 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 shadow-inner">
       <FontAwesomeIcon icon={faServer} className="size-6 text-slate-400" />
     </div>
-    <h3 className="mt-4 text-base font-semibold text-slate-100">{title}</h3>
+    <h2 className="mt-4 text-base font-semibold text-slate-100">{title}</h2>
     <p className="mt-1.5 max-w-sm text-sm text-slate-400">{description}</p>
     <div className="mt-6">
       <Button

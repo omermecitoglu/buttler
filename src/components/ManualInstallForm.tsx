@@ -35,7 +35,7 @@ const ManualInstallForm = ({ publicOrigin }: ManualInstallFormProps) => {
 
   return (
     <form action={formAction} className="space-y-4">
-      <div className="space-y-1.5 rounded-md border border-slate-800 bg-slate-900/60 p-3">
+      <div className="space-y-1.5 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
         <p className="text-xs leading-relaxed text-slate-400">
           {t.rich("setupUrlHint", {
             strong: chunks => <strong className="font-medium text-slate-200">{chunks}</strong>,

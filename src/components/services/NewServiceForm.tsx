@@ -216,7 +216,7 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
     <Form
       action={action}
       messages={messages}
-      className="flex flex-col gap-8 w-full max-w-4xl"
+      className="flex flex-col gap-6 w-full max-w-4xl"
     >
       <input type="hidden" name="type" value={sourceType} />
       <input type="hidden" name="repository" value={repository} />
@@ -237,8 +237,10 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
           <button
             type="button"
             onClick={() => handleSourceTypeChange("github")}
+            aria-pressed={sourceType === "github"}
             className={cn(
               "flex items-center justify-center gap-2.5 rounded-lg border px-4 py-3 text-sm font-medium transition-all",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400",
               sourceType === "github"
                 ? "border-sky-500 bg-sky-500/10 text-sky-300 shadow-xs"
                 : "border-slate-800 bg-slate-900/50 text-slate-400 hover:border-slate-700 hover:text-slate-200",
@@ -250,8 +252,10 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
           <button
             type="button"
             onClick={() => handleSourceTypeChange("dockerhub")}
+            aria-pressed={sourceType === "dockerhub"}
             className={cn(
               "flex items-center justify-center gap-2.5 rounded-lg border px-4 py-3 text-sm font-medium transition-all",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400",
               sourceType === "dockerhub"
                 ? "border-sky-500 bg-sky-500/10 text-sky-300 shadow-xs"
                 : "border-slate-800 bg-slate-900/50 text-slate-400 hover:border-slate-700 hover:text-slate-200",

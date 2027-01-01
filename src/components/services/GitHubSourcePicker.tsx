@@ -175,7 +175,7 @@ const GitHubSourcePicker = ({
           </Label>
           {isLoadingRepos && (
             <span className="flex items-center gap-1 text-xs text-slate-400">
-              <FontAwesomeIcon icon={faSpinner} spin className="text-xs" />
+              <FontAwesomeIcon icon={faSpinner} spinPulse />
               {t("loadingRepos")}
             </span>
           )}
@@ -272,7 +272,7 @@ const GitHubSourcePicker = ({
             </Label>
             {isLoadingBranches && (
               <span className="flex items-center gap-1 text-xs text-slate-400">
-                <FontAwesomeIcon icon={faSpinner} spin className="text-xs" />
+                <FontAwesomeIcon icon={faSpinner} spinPulse />
                 {t("loadingBranches")}
               </span>
             )}

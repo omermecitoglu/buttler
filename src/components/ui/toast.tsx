@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 function getIcon(type?: string) {
   switch (type) {
     case "loading":
-      return { icon: faSpinner, className: "animate-spin text-slate-400" };
+      return { icon: faSpinner, className: "text-slate-400" };
     case "error":
       return { icon: faCircleExclamation, className: "text-rose-400" };
     default:
@@ -31,7 +31,7 @@ const Toasts = () => {
         return (
           <BaseToast.Root toast={toast} className="rounded-xl border border-slate-700 bg-slate-900 shadow-2xl">
             <BaseToast.Content className="flex items-center gap-3 px-4 py-3">
-              <FontAwesomeIcon icon={icon} className={cn("size-4 shrink-0", className)} />
+              <FontAwesomeIcon icon={icon} spinPulse={toast.type === "loading"} className={cn("size-4 shrink-0", className)} />
               <BaseToast.Description className="min-w-0 flex-1 text-sm text-slate-200" />
               <BaseToast.Close
                 aria-label={t("dismissNotification")}

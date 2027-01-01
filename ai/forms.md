@@ -37,7 +37,7 @@ A missing key in `messages` is never an error, the user just sees the raw code. 
 
 Don't wrap the action to track a pending state. `useFormSubmission()` from `@omer-x/tailwind-ui-kit/form` gives `pending` and the latest `result` to any component **inside** the form:
 
-- `SubmitButton` (`src/components/ui/submit-button.tsx`) shows `pendingChildren` instead of its children, e.g. "Saving…".
+- `SubmitButton` (`src/components/ui/submit-button.tsx`) shows `pendingChildren` instead of its children, e.g. "Saving…", and the spinner instead of its `icon`.
 - `PendingFieldset` (`src/components/ui/pending-fieldset.tsx`) disables the fields inside it.
 - `RecreateSubmit` takes a `pendingLabel` and disables its checkboxes by itself.
 
