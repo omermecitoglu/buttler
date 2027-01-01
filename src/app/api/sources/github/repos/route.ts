@@ -63,7 +63,7 @@ export async function GET() {
       repositories: allRepos,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to fetch repositories.";
-    return Response.json({ error: message, repositories: [] }, { status: 500 });
+    console.error("Failed to load the GitHub repositories:", error);
+    return Response.json({ error: "Failed to load repositories.", repositories: [] }, { status: 500 });
   }
 }

@@ -97,12 +97,16 @@ describe("GET /api/sources/github/repos", () => {
   });
 
   it("should return 500 when an unexpected error occurs", async () => {
-    vi.spyOn(appCore, "getAllAppInstallationTokens").mockRejectedValueOnce(new Error("Database failure"));
+    const error = new Error("Database failure");
+    vi.spyOn(appCore, "getAllAppInstallationTokens").mockRejectedValueOnce(error);
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     const res = await GET();
     const json = await res.json();
     expect(res.status).toBe(500);
-    expect(json.error).toBe("Database failure");
+    // The reason is only for the log
+    expect(json.error).toBe("Failed to load repositories.");
+    expect(log).toHaveBeenCalledWith(expect.any(String), error);
     expect(json.repositories).toEqual([]);
   });
 });
