@@ -45,7 +45,7 @@ export const saveSharedVariablesAction = defineFormAction({
       template: z.string(),
     }))),
     // Recreates the running services that inherit them, otherwise they get the change when they are created again
-    recreate: z.literal("on").optional(),
+    recreate: z.boolean().optional(),
   }),
   action: input => async (serviceId: ServiceDTO["id"]) => {
     const { variables } = input;
@@ -80,7 +80,7 @@ export const updateLinksInheritanceAction = defineFormAction({
         name: variableName,
       })),
     }))),
-    recreate: z.literal("on").optional(),
+    recreate: z.boolean().optional(),
   }),
   action: input => async (serviceId: ServiceDTO["id"]) => {
     const serviceLinks = await getServiceLinks(db, serviceId);

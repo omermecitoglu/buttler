@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Button from "~/components/ui/button";
 import Checkbox from "~/components/ui/checkbox";
+import CheckboxGroup from "~/components/ui/checkbox-group";
 import Modal from "~/components/ui/modal";
 
 export type ExportServicesModalProps = {
@@ -24,10 +25,6 @@ const ExportServicesModal = ({ services }: ExportServicesModalProps) => {
     setOpen(true);
   };
 
-  const toggle = (serviceId: string, checked: boolean) => {
-    setChosen(current => (checked ? [...current, serviceId] : current.filter(id => id !== serviceId)));
-  };
-
   return (
     <>
       <Button
@@ -43,23 +40,11 @@ const ExportServicesModal = ({ services }: ExportServicesModalProps) => {
         {/* A plain form, so the browser downloads the file */}
         <form action="/api/services/export" method="get" onSubmit={close} className="flex flex-col gap-6">
           <p className="text-sm text-slate-400">{t("description")}</p>
-          <fieldset className="rounded-lg border border-slate-800 bg-slate-950/50 p-4">
-            <legend className="sr-only">{t("services")}</legend>
-            <ul className="space-y-2">
-              {services.map(({ id, name }) => (
-                <li key={id}>
-                  <Checkbox
-                    name="id"
-                    value={id}
-                    label={name}
-                    checked={chosen.includes(id)}
-                    onChange={event => toggle(id, event.target.checked)}
-                    labelClassName="break-all"
-                  />
-                </li>
-              ))}
-            </ul>
-          </fieldset>
+          <CheckboxGroup name="id" title={t("services")} isTitleHidden value={chosen} onValueChange={setChosen}>
+            {services.map(({ id, name }) => (
+              <Checkbox key={id} value={id} label={name} labelClassName="break-all" />
+            ))}
+          </CheckboxGroup>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={close}>{t("cancel")}</Button>
             <Button type="submit" variant="primary" size="sm" disabled={chosen.length === 0}>

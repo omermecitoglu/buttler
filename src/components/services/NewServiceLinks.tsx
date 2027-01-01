@@ -107,7 +107,7 @@ const NewServiceLinks = ({ items, onChange, options }: NewServiceLinksProps) => 
                   <Checkbox
                     label={tInheritance("inherit", { name: option.name })}
                     checked={item.inherits}
-                    onChange={event => update(option.id, { inherits: event.target.checked })}
+                    onCheckedChange={inherits => update(option.id, { inherits })}
                   />
                   {item.inherits && (
                     <ul className="space-y-2 pl-6">

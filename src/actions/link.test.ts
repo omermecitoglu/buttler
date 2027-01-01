@@ -35,7 +35,7 @@ function add(linkedServiceId: string) {
 
 function remove(linkId: string, recreate = false) {
   const formData = new FormData();
-  if (recreate) formData.set("recreate", "on");
+  formData.set("recreate", String(recreate));
   return removeLinkAction("app", linkId, idle, formData);
 }
 

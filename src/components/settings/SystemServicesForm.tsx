@@ -24,7 +24,7 @@ const SystemServicesForm = ({ action, show: savedShow }: SystemServicesFormProps
   return (
     <Form action={action} messages={messages} successMessage={data => messages[data]} className="w-full">
       <PendingFieldset>
-        <Checkbox name="show" label={t("show")} checked={show} onChange={event => setShow(event.target.checked)} />
+        <Checkbox name="show" label={t("show")} checked={show} onCheckedChange={setShow} />
       </PendingFieldset>
       <SubmitButton variant="secondary" size="xs" pendingChildren={t("saving")}>{t("save")}</SubmitButton>
     </Form>

@@ -83,7 +83,7 @@ const ManifestForm = ({ publicOrigin, localOrigin }: ManifestFormProps) => {
         label={t("publicLabel")}
         description={t("publicHelp")}
         checked={isPublic}
-        onChange={e => setIsPublic(e.target.checked)}
+        onCheckedChange={setIsPublic}
       />
       <Button type="submit" size="md" className="w-full">
         {t("submit")}

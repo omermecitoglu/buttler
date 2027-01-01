@@ -95,7 +95,7 @@ const LinksInheritanceForm = ({ action, links, takenNames, containerState }: Lin
         <Checkbox
           label={t("inherit", { name: inheritance.sourceName })}
           checked={state.inherits}
-          onChange={event => update(linkId, state, { inherits: event.target.checked })}
+          onCheckedChange={inherits => update(linkId, state, { inherits })}
         />
         {state.inherits && inheritance.variables.length > 0 && (
           <ul className="space-y-2 pl-6">

@@ -648,7 +648,7 @@ describe("updateServiceAction", () => {
     function createPortsFormData() {
       const formData = new FormData();
       formData.append("ports", JSON.stringify([{ external: 8080, internal: 80 }]));
-      formData.append("recreate", "on");
+      formData.append("recreate", "true");
       return formData;
     }
 
@@ -684,7 +684,7 @@ describe("updateServiceAction", () => {
       mockGetInheritingServiceIds.mockResolvedValue(["srv"]);
       const formData = new FormData();
       formData.append("environmentVariables", JSON.stringify([{ key: "A", value: "1" }]));
-      formData.append("recreateLinked", "on");
+      formData.append("recreateLinked", "true");
       expect(await updateServiceAction("srv", idle, formData)).toEqual(success());
       expect(mockGetInheritingServiceIds).toHaveBeenCalledWith({}, "srv");
       expect(mockRestartServiceContainer).toHaveBeenCalledTimes(1);
@@ -764,7 +764,7 @@ describe("deleteServiceAction", () => {
     mockGetDeployableService.mockResolvedValue({ id: "app" });
     mockGetServiceRuntimeState.mockResolvedValue({ status: "running" });
     const formData = new FormData();
-    formData.append("recreate", "on");
+    formData.append("recreate", "true");
     await deleteServiceAction("srv", "en", idle, formData);
     expect(mockGetInheritingServiceIds).toHaveBeenCalledBefore(mockDeleteService);
     expect(mockRestartServiceContainer).toHaveBeenCalledWith({ id: "app" });
@@ -926,7 +926,7 @@ describe("updateInternetAccessAction", () => {
   function createFormData(internetAccess: string, recreate = false) {
     const formData = new FormData();
     formData.set("internetAccess", internetAccess);
-    if (recreate) formData.set("recreate", "on");
+    formData.set("recreate", String(recreate));
     return formData;
   }
 
@@ -985,7 +985,7 @@ describe("updateDevicesAction", () => {
   function createFormData(devices: string, recreate = false) {
     const formData = new FormData();
     formData.set("devices", devices);
-    if (recreate) formData.set("recreate", "on");
+    formData.set("recreate", String(recreate));
     return formData;
   }
 

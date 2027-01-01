@@ -49,7 +49,7 @@ const DevicesForm = ({ action, devices, containerState }: DevicesFormProps) => {
             label={t(`kinds.${kind}.label`)}
             description={t(`kinds.${kind}.description`)}
             checked={selected.includes(kind)}
-            onChange={event => toggle(kind, event.target.checked)}
+            onCheckedChange={checked => toggle(kind, checked)}
           />
         ))}
       </PendingFieldset>

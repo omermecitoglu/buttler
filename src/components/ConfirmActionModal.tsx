@@ -35,7 +35,7 @@ export type ConfirmActionModalProps = (DefaultTrigger | CustomTrigger) & {
   description: ReactNode,
   submitLabel: string,
   submittingLabel: string,
-  /** Checkboxes that recreate containers after the action, sent with "on" when they are checked */
+  /** Checkboxes that recreate containers after the action, sent with "true" when they are checked */
   recreateOptions?: { name: string, label: string }[],
   /** Sees the result before the modal is closed, e.g. when the item is gone with it */
   onResult?: (result: FormActionState<unknown>) => void,

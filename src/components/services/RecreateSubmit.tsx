@@ -7,7 +7,7 @@ import type { ContainerState } from "~/utils/containerState";
 import type { ReactNode } from "react";
 
 export type RecreateOption = {
-  /** The field that is sent with "on" when it's checked */
+  /** The field that is sent with "true" when it's checked */
   name: string,
   label: string,
   checked: boolean,
@@ -42,8 +42,7 @@ const RecreateSubmit = ({ options, help, submitLabel, pendingLabel, submitProps,
             name={option.name}
             label={option.label}
             checked={option.checked}
-            onChange={event => option.onChange(event.target.checked)}
-            disabled={pending}
+            onCheckedChange={option.onChange}
           />
         ))}
         <div className="flex shrink-0 gap-2">
