@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import Button from "~/components/ui/button";
 import Card from "~/components/ui/card";
+import Checkbox from "~/components/ui/checkbox";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
 import Select from "~/components/ui/select";
@@ -103,18 +104,11 @@ const NewServiceLinks = ({ items, onChange, options }: NewServiceLinksProps) => 
                 <p className="text-xs text-slate-500">{tInheritance("nothingShared", { name: option.name })}</p>
               ) : (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <input
-                      id={`${idPrefix}-${option.id}-inherits`}
-                      type="checkbox"
-                      checked={item.inherits}
-                      onChange={event => update(option.id, { inherits: event.target.checked })}
-                      className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
-                    />
-                    <Label htmlFor={`${idPrefix}-${option.id}-inherits`} className="font-normal tracking-normal normal-case">
-                      {tInheritance("inherit", { name: option.name })}
-                    </Label>
-                  </div>
+                  <Checkbox
+                    label={tInheritance("inherit", { name: option.name })}
+                    checked={item.inherits}
+                    onChange={event => update(option.id, { inherits: event.target.checked })}
+                  />
                   {item.inherits && (
                     <ul className="space-y-2 pl-6">
                       {option.sharedVariables.map(variable => {

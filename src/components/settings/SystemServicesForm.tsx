@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
+import Checkbox from "~/components/ui/checkbox";
 import Form from "~/components/ui/form";
-import Label from "~/components/ui/label";
 import PendingFieldset from "~/components/ui/pending-fieldset";
 import SubmitButton from "~/components/ui/submit-button";
 import type { FormAction } from "@omer-x/next-form-actions";
@@ -15,7 +15,6 @@ export type SystemServicesFormProps = {
 
 const SystemServicesForm = ({ action, show: savedShow }: SystemServicesFormProps) => {
   const t = useTranslations("SettingsPage.systemServices");
-  const id = useId();
   const [show, setShow] = useState(savedShow);
 
   const messages = {
@@ -24,16 +23,8 @@ const SystemServicesForm = ({ action, show: savedShow }: SystemServicesFormProps
 
   return (
     <Form action={action} messages={messages} successMessage={data => messages[data]} className="w-full">
-      <PendingFieldset className="flex items-center gap-2">
-        <input
-          id={id}
-          type="checkbox"
-          name="show"
-          checked={show}
-          onChange={event => setShow(event.target.checked)}
-          className="size-4 shrink-0 rounded border-slate-700 bg-slate-900 accent-sky-500"
-        />
-        <Label htmlFor={id} className="font-normal tracking-normal normal-case">{t("show")}</Label>
+      <PendingFieldset>
+        <Checkbox name="show" label={t("show")} checked={show} onChange={event => setShow(event.target.checked)} />
       </PendingFieldset>
       <SubmitButton variant="secondary" size="xs" pendingChildren={t("saving")}>{t("save")}</SubmitButton>
     </Form>
