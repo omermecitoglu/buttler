@@ -35,9 +35,13 @@ const AddLinkForm = ({ action, services }: AddLinkFormProps) => {
           {services.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
         </Select>
       </div>
-      <SubmitButton variant="primary" size="md" pendingChildren={<span>{t("adding")}</span>} className="gap-2">
-        <FontAwesomeIcon icon={faPlus} className="size-3" />
-        <span>{t("add")}</span>
+      <SubmitButton
+        variant="primary"
+        size="md"
+        icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
+        pendingChildren={t("adding")}
+      >
+        {t("add")}
       </SubmitButton>
     </Form>
   );

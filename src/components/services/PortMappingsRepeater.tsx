@@ -103,10 +103,9 @@ const PortMappingsRepeater = ({
           size="xs"
           onClick={handleAdd}
           disabled={disabled}
-          className="gap-1.5"
+          icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
         >
-          <FontAwesomeIcon icon={faPlus} className="size-3" />
-          <span>{addButton}</span>
+          {addButton}
         </Button>
       )}
     >
@@ -120,9 +119,9 @@ const PortMappingsRepeater = ({
             onClick={handleAdd}
             disabled={disabled}
             className="mt-2 text-slate-400 hover:text-slate-200"
+            icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
           >
-            <FontAwesomeIcon icon={faPlus} className="mr-1 size-3" />
-            <span>{addButton}</span>
+            {addButton}
           </Button>
         </div>
       ) : (

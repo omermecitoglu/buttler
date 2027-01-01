@@ -36,24 +36,23 @@ const ServicesHeader = ({ importButton, exportButton }: ServicesHeaderProps) => 
         <Button
           variant="secondary"
           size="sm"
-          disabled={isRefreshing}
+          pending={isRefreshing}
           onClick={handleRefresh}
-          className="gap-2"
+          icon={<FontAwesomeIcon icon={faArrowsRotate} className="size-3 text-slate-400" />}
         >
-          <FontAwesomeIcon
-            icon={faArrowsRotate}
-            className={isRefreshing ? "size-3 animate-spin text-slate-400" : "size-3 text-slate-400"}
-          />
-          <span>{isRefreshing ? t("refreshing") : t("refresh")}</span>
+          {isRefreshing ? t("refreshing") : t("refresh")}
         </Button>
         {importButton}
         {exportButton}
-        <Link href="/services/new">
-          <Button variant="primary" size="sm" className="gap-2">
-            <FontAwesomeIcon icon={faPlus} className="size-3" />
-            <span>{t("addService")}</span>
-          </Button>
-        </Link>
+        <Button
+          variant="primary"
+          size="sm"
+          icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
+          render={<Link href="/services/new" />}
+          nativeButton={false}
+        >
+          {t("addService")}
+        </Button>
       </div>
     </div>
   );

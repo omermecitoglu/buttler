@@ -48,10 +48,10 @@ const EditPortsField = ({ ports, exposedPorts }: EditPortsFieldProps) => {
               size="xs"
               onClick={() => addExposedPort(port)}
               aria-label={t("addExposedPort", { port })}
-              className="gap-1.5 font-mono"
+              className="font-mono"
+              icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
             >
-              <FontAwesomeIcon icon={faPlus} className="size-3" />
-              <span>{port}</span>
+              {port}
             </Button>
           ))}
         </div>

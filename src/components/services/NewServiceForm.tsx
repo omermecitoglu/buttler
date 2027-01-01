@@ -356,15 +356,23 @@ const NewServiceForm = ({ action, volumeOptions, linkOptions }: NewServiceFormPr
       />
       {/* Form Action Buttons */}
       <div className="flex items-center justify-between pt-4 border-t border-slate-800">
-        <Link href="/services">
-          <Button type="button" variant="ghost" size="sm" className="gap-2 text-slate-400 hover:text-slate-200">
-            <FontAwesomeIcon icon={faArrowLeft} className="size-3" />
-            <span>{t("back")}</span>
-          </Button>
-        </Link>
-        <Button type="submit" variant="primary" size="md" className="gap-2">
-          <FontAwesomeIcon icon={faPlus} className="size-3.5" />
-          <span>{t("submit")}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={<FontAwesomeIcon icon={faArrowLeft} className="size-3" />}
+          render={<Link href="/services" />}
+          nativeButton={false}
+          className="text-slate-400"
+        >
+          {t("back")}
+        </Button>
+        <Button
+          type="submit"
+          variant="primary"
+          size="md"
+          icon={<FontAwesomeIcon icon={faPlus} className="size-3" />}
+        >
+          {t("submit")}
         </Button>
       </div>
     </Form>

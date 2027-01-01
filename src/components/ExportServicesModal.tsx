@@ -35,10 +35,9 @@ const ExportServicesModal = ({ services }: ExportServicesModalProps) => {
         size="sm"
         disabled={services.length === 0}
         onClick={openModal}
-        className="gap-2"
+        icon={<FontAwesomeIcon icon={faFileExport} className="size-3 text-slate-400" />}
       >
-        <FontAwesomeIcon icon={faFileExport} className="size-3 text-slate-400" />
-        <span>{t("button")}</span>
+        {t("button")}
       </Button>
       <Modal open={open} onOpenChange={setOpen} title={t("title")}>
         {/* A plain form, so the browser downloads the file */}

@@ -40,10 +40,10 @@ const DeleteServiceModal = ({ action, volumes, inheritors, name, disabled }: Del
           variant="outline"
           disabled={disabled}
           onClick={open}
-          className="gap-1.5 text-slate-300 hover:text-rose-400 hover:border-rose-500/40"
+          className="text-slate-300 hover:text-rose-400 hover:border-rose-500/40"
+          icon={<FontAwesomeIcon icon={faTrash} className="size-3 text-rose-400" />}
         >
-          <FontAwesomeIcon icon={faTrash} className="size-3 text-rose-400" />
-          <span>{t("button")}</span>
+          {t("button")}
         </Button>
       )}
       title={t("title", { name })}
