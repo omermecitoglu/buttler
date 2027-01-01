@@ -2,9 +2,11 @@
 
 import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { getBuildCommits } from "~/actions/build";
+import { textLinkClass } from "~/components/ui/linkStyles";
 import type { CommitRange } from "~/core/github/commits";
 
 export type BuildCommitsProps = {
@@ -49,7 +51,7 @@ const BuildCommits = ({ serviceId, commit, previousCommit }: BuildCommitsProps) 
                   href={item.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono text-sky-400 hover:underline"
+                  className={cn(textLinkClass, "font-mono font-normal")}
                   title={item.hash}
                 >
                   {item.shortHash}

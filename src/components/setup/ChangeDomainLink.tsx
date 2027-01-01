@@ -1,4 +1,6 @@
+import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
+import { textLinkClass } from "~/components/ui/linkStyles";
 import { DASHBOARD_URL } from "~/core/setup-code";
 
 /** The old domain isn't served anymore after the change, so it's only possible at localhost */
@@ -7,7 +9,7 @@ const ChangeDomainLink = async () => {
   return (
     <a
       href={`${DASHBOARD_URL}/install?step=domain`}
-      className="inline-block text-xs font-medium text-slate-200 underline hover:text-white"
+      className={cn(textLinkClass, "inline-block text-xs")}
     >
       {t("change")}
     </a>

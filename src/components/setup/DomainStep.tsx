@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import { connectCloudflareAction } from "~/actions/cloudflare";
 import { setDashboardDomainAction } from "~/actions/dashboard-domain";
@@ -9,6 +10,7 @@ import ConnectCloudflareForm from "~/components/settings/ConnectCloudflareForm";
 import DashboardDomainForm from "~/components/settings/DashboardDomainForm";
 import ChangeDomainLink from "~/components/setup/ChangeDomainLink";
 import ReachabilityMessage from "~/components/setup/ReachabilityMessage";
+import { textLinkClass } from "~/components/ui/linkStyles";
 import type { SetupProgress } from "~/core/setup-progress";
 import { loadDomainZones } from "~/data/cloudflare";
 import { Link } from "~/i18n/navigation";
@@ -65,7 +67,7 @@ const DomainStep = async ({ progress, isLocal }: DomainStepProps) => {
       )}
       {isLocal ? <DomainForm hostname={progress.hostname} /> : <ChangeDomainLink />}
       {progress.step === "github" && (
-        <Link href="/install" className="inline-block text-sm font-medium text-slate-200 underline hover:text-white">
+        <Link href="/install" className={cn(textLinkClass, "inline-block text-sm")}>
           {t("keep", { hostname: progress.hostname })}
         </Link>
       )}

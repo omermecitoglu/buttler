@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import Alert from "~/components/ui/alert";
 import Button from "~/components/ui/button";
 import Label from "~/components/ui/label";
+import { navLinkClass } from "~/components/ui/linkStyles";
 import Select from "~/components/ui/select";
 
 export type GitHubRepoItem = {
@@ -247,7 +248,7 @@ const GitHubSourcePicker = ({
               <div className="flex items-center justify-end pt-1">
                 <a
                   href={manageUrl}
-                  className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 transition-colors"
+                  className={navLinkClass}
                 >
                   <span>{t("manageAccess")}</span>
                   <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="size-2.5" />

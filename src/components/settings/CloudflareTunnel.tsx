@@ -1,6 +1,8 @@
+import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import { setUpTunnelAction } from "~/actions/cloudflare";
 import SetUpTunnelForm from "~/components/settings/SetUpTunnelForm";
+import { textLinkClass } from "~/components/ui/linkStyles";
 import { getAccounts, getTunnelInfo } from "~/core/cloudflare/tunnel";
 import type { CloudflareZone } from "~/core/cloudflare/zones";
 import { Link } from "~/i18n/navigation";
@@ -41,7 +43,7 @@ const CloudflareTunnel = async ({ zones }: CloudflareTunnelProps) => {
       <p className="mt-1 text-xs text-slate-400">{t("running", { account: account?.name ?? tunnel.accountId })}</p>
       <Link
         href={{ pathname: "/services/[id]", params: { id: tunnel.serviceId } }}
-        className="mt-2 inline-block text-xs font-medium text-slate-200 underline hover:text-white"
+        className={cn(textLinkClass, "mt-2 inline-block text-xs")}
       >
         {t("open")}
       </Link>

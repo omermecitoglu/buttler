@@ -1,11 +1,13 @@
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons/faArrowLeft";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import Authorized from "~/components/auth/Authorized";
 import ServiceHeader from "~/components/services/ServiceHeader";
 import ServiceHeaderSkeleton from "~/components/services/ServiceHeaderSkeleton";
 import ServiceTabs from "~/components/services/ServiceTabs";
+import { navLinkClass } from "~/components/ui/linkStyles";
 import { getCurrentUser } from "~/core/auth";
 import { Link } from "~/i18n/navigation";
 
@@ -19,7 +21,7 @@ export default async function({ children, params }: LayoutProps<"/[locale]/servi
     <div className="flex flex-col gap-6">
       <Link
         href="/services"
-        className="inline-flex items-center gap-2 self-start text-xs font-medium text-slate-400 transition-colors hover:text-slate-100"
+        className={cn(navLinkClass, "self-start")}
       >
         <FontAwesomeIcon icon={faArrowLeft} className="size-3" />
         <span>{t("back")}</span>

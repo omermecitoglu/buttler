@@ -2,12 +2,14 @@
 
 import { faPlus } from "@fortawesome/free-solid-svg-icons/faPlus";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import TemplateInput from "~/components/services/TemplateInput";
 import Button from "~/components/ui/button";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import { textLinkClass } from "~/components/ui/linkStyles";
 import RemoveButton from "~/components/ui/remove-button";
 import {
   type SharedVariableSource,
@@ -107,7 +109,7 @@ const SharedVariablesRepeater = ({ items, onChange, source, disabled }: SharedVa
                     <span>{t("unset", { name })}</span>
                     <button
                       type="button"
-                      className="underline underline-offset-2 hover:text-amber-300"
+                      className={cn(textLinkClass, "text-amber-400 hover:text-amber-300")}
                       onClick={() => update(item.uid, {
                         template: item.template.replaceAll(`{env.${name}}`, `{env.${name}:-}`),
                       })}

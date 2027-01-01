@@ -7,6 +7,7 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import { textLinkClass } from "~/components/ui/linkStyles";
 import Select from "~/components/ui/select";
 
 export type DockerHubSourcePickerProps = {
@@ -155,7 +156,7 @@ const DockerHubSourcePicker = ({
               <button
                 type="button"
                 onClick={() => setIsCustomTag(true)}
-                className="text-xs text-slate-400 hover:text-slate-200 underline"
+                className={cn(textLinkClass, "text-xs")}
               >
                 Enter custom tag
               </button>
@@ -164,7 +165,7 @@ const DockerHubSourcePicker = ({
               <button
                 type="button"
                 onClick={() => setIsCustomTag(false)}
-                className="text-xs text-slate-400 hover:text-slate-200 underline"
+                className={cn(textLinkClass, "text-xs")}
               >
                 Choose from suggested tags
               </button>
