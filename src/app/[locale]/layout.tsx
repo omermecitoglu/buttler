@@ -42,6 +42,7 @@ export default async function({ children }: LayoutProps<"/[locale]">) {
             "DashboardPage",
             "Domains",
             "InstallPage",
+            "Modal",
             "NewServicePage",
             "Recreate",
             "ServicePage",

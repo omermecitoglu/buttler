@@ -240,8 +240,10 @@
       }
     }
   },
+  "Modal": {
+    "close": "Close"
+  },
   "Confirm": {
-    "close": "Close",
     "cancel": "Cancel"
   },
   "DashboardPage": {
@@ -255,7 +257,6 @@
       "title": "Export services",
       "description": "Download a file to create the same services on another Buttler. The values of secrets are left out, and so are the links to the services that aren't chosen.",
       "services": "Services to export",
-      "close": "Close",
       "cancel": "Cancel",
       "submit": "Download"
     },
@@ -265,7 +266,6 @@
       "description": "Choose a file that was exported from Buttler. Nothing is created if a name, a domain or a port is already taken.",
       "file": "Exported file",
       "importing": "Importing...",
-      "close": "Close",
       "done": "Done",
       "imported": "{count, plural, one {# service was imported.} other {# services were imported.}}",
       "deployed": "Being deployed",
@@ -547,7 +547,6 @@
         "build": "The changes are applied with the next build.",
         "buildVariables": "Changes to the build variables need a new build."
       },
-      "close": "Close",
       "cancel": "Cancel",
       "save": "Save changes",
       "saving": "Saving...",
