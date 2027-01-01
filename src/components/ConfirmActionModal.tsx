@@ -1,14 +1,12 @@
 "use client";
 
-import { faXmark } from "@fortawesome/free-solid-svg-icons/faXmark";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { BaseDialog } from "@omer-x/tailwind-ui-kit/dialog";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import RecreateSubmit from "~/components/services/RecreateSubmit";
 import Button from "~/components/ui/button";
 import DisabledReason from "~/components/ui/disabled-reason";
 import Form from "~/components/ui/form";
+import Modal from "~/components/ui/modal";
 import PendingFieldset from "~/components/ui/pending-fieldset";
 import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 
@@ -93,46 +91,26 @@ const ConfirmActionModal = ({
           </Button>
         </DisabledReason>
       )}
-      <BaseDialog.Root open={open} onOpenChange={handleOpenChange}>
-        <BaseDialog.Popup
-          renderBackdrop={<div className="fixed inset-0 bg-black/60 backdrop-blur-xs" />}
-          className="mt-0 flex max-h-[90dvh] w-full max-w-[min(32rem,calc(100vw-2rem))] flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
-        >
-          <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-800 px-6 py-4">
-            <BaseDialog.Title className="min-w-0 truncate text-base font-semibold text-slate-100">
-              {title}
-            </BaseDialog.Title>
-            <Button
-              size="xs"
-              variant="ghost"
-              onClick={close}
-              icon={<FontAwesomeIcon icon={faXmark} className="size-3.5" />}
-              aria-label={t("close")}
-              className="shrink-0"
-            />
-          </div>
-          <div className="overflow-y-auto p-6">
-            <Form action={action} messages={messages} onResult={handleResult} className="flex w-full flex-col items-stretch gap-6">
-              <p className="text-sm break-words text-slate-300">{description}</p>
-              {children && <PendingFieldset>{children}</PendingFieldset>}
-              <RecreateSubmit
-                options={recreateOptions.map(option => ({
-                  ...option,
-                  checked: checked.includes(option.name),
-                  onChange: (isChecked: boolean) => setChecked(isChecked
-                    ? [...checked, option.name]
-                    : checked.filter(name => name !== option.name)),
-                }))}
-                submitLabel={submitLabel}
-                pendingLabel={submittingLabel}
-                submitProps={{ variant: "danger" }}
-              >
-                <Button type="button" variant="ghost" size="sm" onClick={close}>{t("cancel")}</Button>
-              </RecreateSubmit>
-            </Form>
-          </div>
-        </BaseDialog.Popup>
-      </BaseDialog.Root>
+      <Modal open={open} onOpenChange={handleOpenChange} title={title}>
+        <Form action={action} messages={messages} onResult={handleResult} className="flex w-full flex-col items-stretch gap-6">
+          <p className="text-sm break-words text-slate-300">{description}</p>
+          {children && <PendingFieldset>{children}</PendingFieldset>}
+          <RecreateSubmit
+            options={recreateOptions.map(option => ({
+              ...option,
+              checked: checked.includes(option.name),
+              onChange: (isChecked: boolean) => setChecked(isChecked
+                ? [...checked, option.name]
+                : checked.filter(name => name !== option.name)),
+            }))}
+            submitLabel={submitLabel}
+            pendingLabel={submittingLabel}
+            submitProps={{ variant: "danger" }}
+          >
+            <Button type="button" variant="ghost" size="sm" onClick={close}>{t("cancel")}</Button>
+          </RecreateSubmit>
+        </Form>
+      </Modal>
     </>
   );
 };
