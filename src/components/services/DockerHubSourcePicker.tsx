@@ -7,6 +7,7 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import Input from "~/components/ui/input";
 import Label from "~/components/ui/label";
+import Select from "~/components/ui/select";
 
 export type DockerHubSourcePickerProps = {
   selectedImage?: string,
@@ -16,13 +17,6 @@ export type DockerHubSourcePickerProps = {
   disabled?: boolean,
   className?: string,
 };
-
-const selectClassName = cn(
-  "h-10 w-full rounded-md border border-slate-700 bg-slate-900/90 px-3 text-sm text-slate-100 shadow-xs",
-  "hover:border-slate-600",
-  "focus:border-slate-400 focus:outline-hidden focus-visible:outline-slate-400",
-  "disabled:cursor-not-allowed disabled:border-slate-800 disabled:bg-slate-950 disabled:text-slate-600",
-);
 
 const DockerHubSourcePicker = ({
   selectedImage: controlledImage,
@@ -177,12 +171,11 @@ const DockerHubSourcePicker = ({
             )}
           </div>
           {tags.length > 0 && !isCustomTag ? (
-            <select
+            <Select
               id="docker-tag-select"
               value={tags.includes(tag) ? tag : "__custom__"}
               onChange={handleTagSelect}
               disabled={disabled || isLoadingTags}
-              className={selectClassName}
             >
               {tags.map(t => (
                 <option key={t} value={t}>
@@ -190,7 +183,7 @@ const DockerHubSourcePicker = ({
                 </option>
               ))}
               <option value="__custom__">Custom tag...</option>
-            </select>
+            </Select>
           ) : (
             <Input
               id="docker-tag-input"

@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import Button from "~/components/ui/button";
 import Label from "~/components/ui/label";
+import Select from "~/components/ui/select";
 
 export type GitHubRepoItem = {
   id: number,
@@ -29,13 +30,6 @@ export type GitHubSourcePickerProps = {
   disabled?: boolean,
   className?: string,
 };
-
-const selectClassName = cn(
-  "h-10 w-full rounded-md border border-slate-700 bg-slate-900/90 px-3 text-sm text-slate-100 shadow-xs",
-  "hover:border-slate-600",
-  "focus:border-slate-400 focus:outline-hidden focus-visible:outline-slate-400",
-  "disabled:cursor-not-allowed disabled:border-slate-800 disabled:bg-slate-950 disabled:text-slate-600",
-);
 
 const GitHubSourcePicker = ({
   selectedRepo: controlledRepo,
@@ -235,12 +229,11 @@ const GitHubSourcePicker = ({
           </div>
         ) : (
           <>
-            <select
+            <Select
               id="github-repo-select"
               value={currentRepo}
               onChange={handleRepoChange}
               disabled={disabled || isLoadingRepos || repositories.length === 0}
-              className={selectClassName}
             >
               <option value="" disabled>
                 {isLoadingRepos
@@ -256,7 +249,7 @@ const GitHubSourcePicker = ({
                   {repo.private ? `(${t("privateBadge")})` : ""}
                 </option>
               ))}
-            </select>
+            </Select>
             {manageUrl && (
               <div className="flex items-center justify-end pt-1">
                 <a
@@ -286,12 +279,11 @@ const GitHubSourcePicker = ({
               </span>
             )}
           </div>
-          <select
+          <Select
             id="github-branch-select"
             value={currentBranch}
             onChange={handleBranchChange}
             disabled={disabled || isLoadingBranches || branches.length === 0}
-            className={selectClassName}
           >
             <option value="" disabled>
               {isLoadingBranches ? t("loadingBranches") : t("selectBranch")}
@@ -301,7 +293,7 @@ const GitHubSourcePicker = ({
                 {branch}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       )}
     </div>
