@@ -32,10 +32,9 @@ const EditServiceModal = ({ action, edit, iconOnly = false }: EditServiceModalPr
         onClick={() => setOpen(true)}
         aria-label={title}
         title={title}
-        iconOnly={iconOnly}
-        className="shrink-0 gap-1.5 text-slate-400"
+        icon={<FontAwesomeIcon icon={faPen} className="size-3" />}
+        className="shrink-0 text-slate-400"
       >
-        <FontAwesomeIcon icon={faPen} className="size-3" />
         {!iconOnly && <span>{t("button")}</span>}
       </Button>
       <BaseDialog.Root open={open} onOpenChange={setOpen}>
@@ -50,9 +49,14 @@ const EditServiceModal = ({ action, edit, iconOnly = false }: EditServiceModalPr
             <BaseDialog.Title className="text-base font-semibold text-slate-100">
               {title}
             </BaseDialog.Title>
-            <Button size="xs" variant="ghost" onClick={close} iconOnly aria-label={t("close")} className="size-7">
-              <FontAwesomeIcon icon={faXmark} className="size-3.5" />
-            </Button>
+            <Button
+              size="xs"
+              variant="ghost"
+              onClick={close}
+              icon={<FontAwesomeIcon icon={faXmark} className="size-3.5" />}
+              aria-label={t("close")}
+              className="shrink-0"
+            />
           </div>
           <div className="overflow-y-auto p-6">
             <EditServiceForm action={action} edit={edit} onClose={close} />

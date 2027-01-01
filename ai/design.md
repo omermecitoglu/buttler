@@ -91,7 +91,7 @@ All components are imported from their named sub-path exports.
 | `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | Controls height, padding, and font size |
 | `pending` | `boolean` | `false` | Shows the `spinner`, blocks clicks and keeps focus. A submit button is also pending while its form submits |
 | `spinner` | `ReactNode` | — | Shown while pending. `Button` (`src/components/ui/button.tsx`) passes Font Awesome's spinner |
-| `iconOnly` | `boolean` | `false` | A square button for one icon, needs an `aria-label`. The spinner replaces the icon while pending |
+| `icon` | `ReactNode` | — | Leading icon, replaced by the `spinner` while pending. Without `children` the button is square and needs an `aria-label` |
 | `disabled` | `boolean` | — | Disables the button |
 | `focusableWhenDisabled` | `boolean` | — | Keeps focus ring while disabled |
 | `className` | `string` | — | Fully controls colors, borders, etc. |
@@ -115,8 +115,8 @@ const btnClass = cn([
 
 <BaseButton size="md" className={btnClass}>Save</BaseButton>
 <BaseButton size="sm" pending className={btnClass}>Saving…</BaseButton>
-<BaseButton type="submit" size="lg" className={btnClass}>
-  <FontAwesomeIcon icon={faSave} /> Submit
+<BaseButton type="submit" size="lg" icon={<FontAwesomeIcon icon={faSave} />} className={btnClass}>
+  Submit
 </BaseButton>
 ```
 
@@ -125,9 +125,11 @@ const btnClass = cn([
 | Size | Height | Padding | Font |
 |---|---|---|---|
 | `lg` | `h-12` | `px-5` | `text-base` |
-| `md` | `h-10` | `px-4` | `text-sm` |
-| `sm` | `h-9` | `px-3` | `text-sm` |
-| `xs` | `h-8` | `px-2.5` | `text-xs` |
+| `md` | `h-9` | `px-4` | `text-sm` |
+| `sm` | `h-8` | `px-3` | `text-sm` |
+| `xs` | `h-7` | `px-2` | `text-xs` |
+
+The heights are the same as those of `BaseInput`, so a button lines up with an input of the same size.
 
 ---
 
